@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数据导出工具</title>
+<style>
+body { font-family: monospace; padding: 2rem; background: #1a1a2e; color: #e0e0e0; }
+h1 { color: #7c3aed; }
+button { padding: 0.8rem 1.5rem; margin: 0.3rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; background: #7c3aed; color: white; }
+button:hover { background: #6d28d9; }
+.status { margin-top: 1rem; padding: 0.5rem; border-radius: 4px; }
+.success { background: #065f46; color: #6ee7b7; }
+.error { background: #7f1d1d; color: #fca5a5; }
+.section { margin: 1.5rem 0; padding: 1rem; background: #16213e; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>📦 课程数据导出工具</h1>
+<p>加载所有数据文件后，点击按钮下载 JSON 文件</p>
+
+<div class="section">
+    <p>数据加载状态：</p>
+    <div id="log"></div>
+</div>
+
+<div class="section">
+    <button onclick="downloadJSON('courses.json', allCourses)">⬇ 下载 courses.json</button>
+    <button onclick="downloadJSON('mindmaps.json', mindmapTreeData)">⬇ 下载 mindmaps.json</button>
+    <button onclick="downloadJSON('knowledge.json', knowledgeDetails)">⬇ 下载 knowledge.json</button>
+    <button onclick="downloadJSON('traces.json', knowledgeTraceData)">⬇ 下载 traces.json</button>
+    <button onclick="downloadJSON('prompts.json', openmaicPrompts)">⬇ 下载 prompts.json</button>
+</div>
+
+<div class="section">
+    <h3>调试信息</h3>
+    <pre id="debug"></pre>
+</div>
+
+<script src="js/courses.js"></script>
+<script src="js/mindmaps.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/prompts.js"></script>
+<script>
+const log = document.getElementById('log');
+const debug = document.getElementById('debug');
+
+function addLog(msg, type) {
+    log.innerHTML += `<div class="status ${type}">${msg}</div>`;
+}
+
+function downloadJSON(filename, data) {
+    if (typeof data === 'undefined' || data === null) {
+        addLog(`❌ ${filename}: 数据未定义`, 'error');
+        return;
+    }
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    addLog(`✅ ${filename} 已下载 (${json.length} 字节)`, 'success');
+}
+
+window.addEventListener('load', function() {
+    addLog('✅ courses.js 已加载 (allCourses: ' + (typeof allCourses !== 'undefined' ? allCourses.length : 'undefined') + ')', 'success');
+    addLog('✅ mindmaps.js 已加载 (mindmapTreeData keys: ' + (typeof mindmapTreeData !== 'undefined' ? Object.keys(mindmapTreeData).length : 'undefined') + ')', 'success');
+    addLog('✅ knowledge.js 已加载 (knowledgeTraceData keys: ' + (typeof knowledgeTraceData !== 'undefined' ? Object.keys(knowledgeTraceData).length : 'undefined') + ')', 'success');
+    
+    // Build knowledgeDetails from knowledgeDataXxx vars
+    let kdCount = 0;
+    for (let key in window) {
+        if (key.startsWith('knowledgeData') && typeof window[key] === 'object') {
+            if (typeof knowledgeDetails === 'undefined') window.knowledgeDetails = {};
+            Object.assign(knowledgeDetails, window[key]);
+            kdCount++;
+        }
+    }
+    addLog('✅ knowledgeDetails 合并完成 (knowledgeData vars: ' + kdCount + ', topics: ' + Object.keys(knowledgeDetails).length + ')', 'success');
+    
+    // Build openmaicPrompts from XxxOpenmaicPrompts vars
+    if (typeof openmaicPrompts === 'undefined') window.openmaicPrompts = {};
+    let opCount = 0;
+    for (let key in window) {
+        if (key.endsWith('OpenmaicPrompts') && key !== 'openmaicPrompts' && typeof window[key] === 'object') {
+            Object.assign(openmaicPrompts, window[key]);
+            opCount++;
+        }
+    }
+    addLog('✅ openmaicPrompts 合并完成 (prompt vars: ' + opCount + ', prompts: ' + Object.keys(openmaicPrompts).length + ')', 'success');
+    
+    debug.textContent = JSON.stringify({
+        allCourses_count: allCourses.length,
+        mindmapTreeData_keys: Object.keys(mindmapTreeData).length,
+        knowledgeDetails_keys: Object.keys(knowledgeDetails).length,
+        knowledgeTraceData_keys: Object.keys(knowledgeTraceData).length,
+        openmaicPrompts_keys: Object.keys(openmaicPrompts).length
+    }, null, 2);
+});
+</script>
+</body>
+</html>

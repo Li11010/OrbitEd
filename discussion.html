@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>课程讨论区 · 学途导航</title>
+  <style>
+    /* ========== 主题变量定义 ========== */
+    :root {
+      --bg-primary: #1a1918;
+      --bg-secondary: #232221;
+      --bg-card: rgba(250,248,245,0.03);
+      --bg-glass: rgba(250,248,245,0.06);
+      --border: rgba(250,248,245,0.08);
+      --border-hover: rgba(107,127,215,0.25);
+      --accent-primary: #6b7fd7;
+      --accent-secondary: #ff9a76;
+      --text-primary: #faf8f5;
+      --text-secondary: #9b9590;
+      --text-muted: #5f5950;
+      --shadow-soft: 0 8px 30px rgba(0,0,0,0.2);
+      --shadow-medium: 0 15px 45px rgba(0,0,0,0.25);
+      --radius-card: 2rem;
+      --radius-button: 999px;
+      --radius-input: 1rem;
+    }
+
+    /* 浅色主题 */
+    html[data-theme="light"] {
+      --bg-primary: #f9f6f4;
+      --bg-secondary: #e8e3e0;
+      --bg-card: rgba(255,255,255,0.85);
+      --bg-glass: rgba(255,255,255,0.9);
+      --border: rgba(0,0,0,0.08);
+      --border-hover: rgba(107,127,215,0.3);
+      --accent-primary: #5a6fc2;
+      --accent-secondary: #f07a5a;
+      --text-primary: #1a1918;
+      --text-secondary: #5f5950;
+      --text-muted: #9b9590;
+      --shadow-soft: 0 8px 30px rgba(0,0,0,0.08);
+      --shadow-medium: 0 15px 45px rgba(0,0,0,0.12);
+    }
+
+    /* 深色极客主题 */
+    html[data-theme="dark"] {
+      --bg-primary: #0f0f12;
+      --bg-secondary: #1a1a20;
+      --bg-card: rgba(18,18,24,0.9);
+      --bg-glass: rgba(20,20,28,0.95);
+      --border: rgba(255,255,255,0.1);
+      --border-hover: rgba(107,127,215,0.4);
+      --accent-primary: #7aa0ff;
+      --accent-secondary: #74e0a7;
+      --text-primary: #fafaff;
+      --text-secondary: #a8a8b8;
+      --text-muted: #686878;
+      --shadow-soft: 0 8px 30px rgba(0,0,0,0.4);
+      --shadow-medium: 0 15px 45px rgba(0,0,0,0.5);
+    }
+
+    /* 全局重置 */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-size: 14px; }
+    body {
+      font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex; justify-content: center; align-items: center;
+    }
+    .container {
+      width: 100%; height: 100vh;
+      background: var(--bg-primary);
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+
+    /* ========== 导航栏样式 ========== */
+    .navbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; height: 4.25rem;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0; flex-wrap: wrap;
+      gap: 0.5rem; z-index: 9990;
+    }
+    .logo {
+      font-size: 1.3rem; font-weight: 700; color: var(--text-primary);
+      display: flex; align-items: center; gap: 0.6rem;
+      text-decoration: none;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .logo:hover { transform: scale(1.03); }
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+    .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a, .nav-links button {
+      text-decoration: none; color: var(--text-secondary); font-weight: 500;
+      font-size: 0.9rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: none; border: none; cursor: pointer;
+      font-family: inherit; padding: 0.5rem 0.8rem; border-radius: var(--radius-button);
+    }
+    .nav-links a:hover, .nav-links button:hover { color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-card)); }
+    .nav-links a.active { color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card)); }
+    .major-selector {
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, var(--border));
+      color: var(--accent-primary);
+      padding: 0.55rem 1.3rem;
+      border-radius: var(--radius-button);
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .major-selector:hover {
+      background: color-mix(in srgb, var(--accent-primary) 25%, var(--bg-card));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+    }
+    .user-area { display: flex; align-items: center; gap: 1rem; }
+    .login-btn {
+      background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-card));
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--border));
+      color: var(--accent-primary);
+      padding: 0.55rem 1.4rem;
+      border-radius: var(--radius-button);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .login-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+    }
+    .user-avatar {
+      width: 2.5rem; height: 2.5rem; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+    .user-avatar:hover { transform: scale(1.1); }
+
+    /* ========== 主题切换器样式 ========== */
+    .theme-switcher { position: relative; }
+    .theme-btn {
+      background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card));
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 22%, var(--border));
+      color: var(--accent-primary);
+      width: 2.8rem; height: 2.8rem; border-radius: 50%;
+      font-size: 1.3rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+      transform: rotate(15deg) scale(1.05);
+      box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+    }
+    .theme-dropdown {
+      position: absolute; top: 100%; right: 0; margin-top: 0.6rem;
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 0.5rem;
+      min-width: 180px;
+      display: none;
+      flex-direction: column;
+      gap: 0.3rem;
+      box-shadow: var(--shadow-medium);
+      z-index: 99999;
+      animation: slideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-dropdown.active { display: flex; }
+    .theme-option {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: var(--text-primary);
+    }
+    .theme-option:hover {
+      background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card));
+    }
+    .theme-option.active {
+      background: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-card));
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--border));
+    }
+    .theme-icon { font-size: 1.25rem; }
+    .theme-label { font-size: 0.9rem; font-weight: 500; }
+
+    /* ========== 语言切换按钮 ========== */
+    .lang-switcher { position: relative; display: flex; align-items: center; }
+    .lang-btn {
+      width: 2.8rem; height: 2.8rem; border-radius: 50%;
+      background: var(--bg-glass); border: 1px solid var(--border);
+      color: var(--text-primary); font-size: 1.3rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-btn:hover {
+      background: color-mix(in srgb, var(--accent-secondary) 20%, var(--bg-card));
+      border-color: var(--accent-secondary); color: var(--accent-secondary);
+      transform: scale(1.05);
+    }
+    .lang-dropdown {
+      position: absolute; top: 100%; right: 0; margin-top: 0.6rem;
+      background: var(--bg-glass); backdrop-filter: blur(24px);
+      border: 1px solid var(--border); border-radius: var(--radius-card);
+      padding: 0.5rem; min-width: 180px; display: none;
+      flex-direction: column; gap: 0.3rem; box-shadow: var(--shadow-medium);
+      z-index: 99999; animation: slideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-dropdown.active { display: flex; }
+    .lang-option {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.7rem 0.9rem; border-radius: 1.2rem; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); color: var(--text-primary);
+    }
+    .lang-option:hover { background: color-mix(in srgb, var(--accent-secondary) 12%, var(--bg-card)); }
+    .lang-option.active {
+      background: color-mix(in srgb, var(--accent-secondary) 20%, var(--bg-card));
+      border: 1px solid color-mix(in srgb, var(--accent-secondary) 30%, var(--border));
+    }
+    .lang-icon { font-size: 1.25rem; }
+    .lang-label { font-size: 0.9rem; font-weight: 500; }
+
+    /* ========== 主内容区域 ========== */
+    .main-content {
+      flex: 1; overflow-y: auto; overflow-x: hidden; padding: 1.5rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+      background: var(--bg-primary);
+    }
+
+    /* ========== 课程选择卡片 ========== */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    .course-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 1.2rem 1.4rem;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      border-left: 5px solid var(--accent-primary);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .course-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-medium);
+      border-left-color: var(--accent-secondary);
+      border-color: var(--border-hover);
+      background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-card));
+    }
+    .course-card h3 {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+    }
+    .course-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ========== 筛选导航条 ========== */
+    .filter-nav {
+      width: 100%; height: 3rem;
+      display: flex; align-items: center;
+      overflow-x: auto; white-space: nowrap;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.4rem 1rem;
+      gap: 0.5rem;
+      position: sticky; top: 0; z-index: 100;
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .filter-nav::-webkit-scrollbar { display: none; }
+    .filter-nav::after {
+      content: '';
+      position: sticky; right: 0;
+      min-width: 2rem; height: 100%;
+      background: linear-gradient(to right, transparent, var(--bg-glass));
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .filter-nav-hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+    .filter-tag {
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius-button);
+      font-size: 0.85rem; font-weight: 500;
+      background: color-mix(in srgb, var(--text-secondary) 8%, transparent);
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .filter-tag:hover {
+      background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card));
+      color: var(--accent-primary);
+    }
+    .filter-tag.active {
+      background: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-card));
+      color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    /* ========== 帖子列表 ========== */
+    .thread-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    .thread-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 1.2rem 1.4rem;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      border-left: 5px solid var(--accent-primary);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .thread-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-medium);
+      border-left-color: var(--accent-secondary);
+      border-color: var(--border-hover);
+      background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-card));
+    }
+    .thread-title { font-weight: 600; font-size: 1.1rem; color: var(--text-primary); margin-bottom: 0.4rem; }
+    .thread-preview { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+    .thread-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: center; }
+
+    .thread-tag {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+    .grade-tag {
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+      color: var(--accent-primary);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, var(--border));
+    }
+    .course-tag {
+      background: color-mix(in srgb, var(--accent-secondary) 15%, var(--bg-card));
+      color: var(--accent-secondary);
+      border: 1px solid color-mix(in srgb, var(--accent-secondary) 25%, var(--border));
+    }
+
+    /* ========== 发帖按钮 ========== */
+    .fab {
+      position: absolute; bottom: 2.2rem; right: 1.8rem;
+      width: 3.8rem; height: 3.8rem; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white; border: none;
+      font-size: 2rem; cursor: pointer;
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--accent-primary) 40%, transparent);
+      z-index: 10; display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .fab:hover { transform: scale(1.1) rotate(90deg); box-shadow: 0 15px 40px color-mix(in srgb, var(--accent-primary) 45%, transparent); }
+    .fab:active { transform: scale(0.95); }
+
+    /* ========== 弹窗样式 ========== */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(10px);
+      z-index: 50; display: none; justify-content: center; align-items: center;
+      animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 2rem;
+      width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto;
+      box-shadow: var(--shadow-medium);
+      position: relative;
+      animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: var(--text-primary);
+    }
+    .modal h2 { font-size: 1.35rem; margin-bottom: 1.5rem; }
+    .modal h3 { margin-bottom: 1.2rem; font-size: 1.2rem; }
+    .modal input, .modal textarea {
+      width: 100%; border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.8rem;
+      font-family: inherit;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal input:focus, .modal textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    }
+    .modal textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+    .btn-row { display: flex; gap: 0.7rem; justify-content: flex-end; }
+    .btn {
+      padding: 0.65rem 1.4rem; border-radius: var(--radius-button);
+      border: none; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 24px color-mix(in srgb, var(--accent-primary) 35%, transparent); }
+    .btn-cancel { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn-cancel:hover { background: color-mix(in srgb, var(--text-secondary) 10%, var(--bg-card)); color: var(--text-primary); transform: translateY(-2px); }
+
+    /* ========== 帖子详情 ========== */
+    .thread-detail {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 1.4rem 1.5rem;
+      border-left: 5px solid var(--accent-primary);
+    }
+    .thread-detail h2 { font-size: 1.35rem; margin-bottom: 0.7rem; font-weight: 700; }
+    .content { white-space: pre-wrap; line-height: 1.8; font-size: 0.95rem; color: var(--text-primary); }
+    .replies-section { display: flex; flex-direction: column; gap: 0.8rem; }
+    .reply-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 1rem 1.2rem;
+      box-shadow: var(--shadow-soft);
+    }
+    .reply-input-area {
+      padding: 1.2rem;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: block;
+    }
+    .reply-input-area textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 0.8rem 1rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      font-family: inherit;
+      line-height: 1.6;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reply-input-area textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    }
+
+    /* ========== 登录弹窗特定样式 ========== */
+    .login-modal {
+      background: var(--bg-glass) !important;
+      color: var(--text-primary) !important;
+    }
+    .login-tabs { display: flex; justify-content: center; gap: 1.8rem; margin-bottom: 1.8rem; }
+    .login-tab {
+      cursor: pointer; padding-bottom: 0.5rem;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .login-tab:hover { color: var(--text-primary); }
+    .login-tab.active { color: var(--accent-primary); border-bottom-color: var(--accent-primary); }
+    .input-group { position: relative; margin-bottom: 1.2rem; }
+    .input-group input {
+      width: 100%; padding: 0.8rem 1rem;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .input-group input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    }
+    .sms-row { display: flex; gap: 0.7rem; }
+    .sms-row input { flex: 1; }
+    .sms-send-btn {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border: none; color: white;
+      padding: 0 1.3rem;
+      border-radius: var(--radius-input);
+      font-weight: 600; cursor: pointer;
+      font-size: 0.88rem; white-space: nowrap;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sms-send-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-primary) 30%, transparent); }
+    .sms-send-btn:disabled { background: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+    .submit-btn {
+      width: 100%; padding: 0.8rem;
+      border-radius: var(--radius-input);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      border: none; font-weight: 700;
+      font-size: 1rem; cursor: pointer;
+      margin-top: 0.7rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent-primary) 35%, transparent); }
+    .submit-btn:disabled { background: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+    .other-login { margin-top: 1.8rem; text-align: center; }
+    .other-login p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+    .social-icons { display: flex; justify-content: center; gap: 1.5rem; }
+    .social-icon {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-card));
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 20%, var(--border));
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 1.5rem;
+    }
+    .social-icon:hover {
+      background: color-mix(in srgb, var(--accent-primary) 25%, var(--bg-card));
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+    }
+
+    /* ========== 拼图验证样式 ========== */
+    .puzzle-container {
+      position: relative; height: 130px; margin: 1.2rem 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      overflow: hidden; user-select: none;
+    }
+    .puzzle-canvas { width: 100%; height: 100%; }
+    .puzzle-slider-box {
+      position: relative; height: 48px; margin-top: 0.7rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-button);
+      display: flex; align-items: center;
+    }
+    .puzzle-slider {
+      position: absolute; left: 0; top: 0; height: 100%;
+      width: 54px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1.3rem; cursor: grab; z-index: 2;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+    .puzzle-slider:active { cursor: grabbing; }
+    .puzzle-track {
+      width: 100%; height: 100%;
+      border-radius: var(--radius-button);
+      background: color-mix(in srgb, var(--border) 50%, var(--bg-card));
+    }
+    .sms-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 0.7rem;
+      line-height: 1.6;
+    }
+    .modal-close, .modal .close-btn {
+      position: absolute; top: 1.1rem; right: 1.3rem; background: none;
+      border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 2.5rem; height: 2.5rem;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+    }
+    .modal-close:hover, .modal .close-btn:hover {
+      color: var(--accent-primary);
+      background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-card));
+      transform: rotate(90deg);
+    }
+
+    /* ========== 模态框内的专业选择选项 ========== */
+    .modal .major-option {
+      padding: 0.9rem 1.1rem;
+      cursor: pointer;
+      border-radius: 1.2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal .major-option:hover {
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+    .modal .major-option.selected {
+      border-color: var(--accent-primary);
+      background: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-card));
+    }
+
+    /* ========== 动画关键帧 ========== */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ========== 响应式适配 ========== */
+    @media (max-width: 768px) {
+      .navbar { padding: 0.7rem 1rem; height: auto; gap: 0.5rem; }
+      .nav-links { gap: 0.5rem; }
+      .nav-links a, .nav-links button { font-size: 0.85rem; padding: 0.4rem 0.6rem; }
+      .main-content { padding: 1rem; }
+      .filter-nav { height: 3.2rem; padding: 0.3rem 0.8rem; }
+      .filter-tag { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+      .fab { bottom: 1.5rem; right: 1.2rem; width: 3.4rem; height: 3.4rem; font-size: 1.7rem; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- 导航栏 -->
+  <div class="navbar">
+    <a href="home.html" class="logo" id="logoLink">
+      <div class="logo-icon">🎓</div>
+      学途导航
+    </a>
+    <div class="nav-links">
+      <a href="home.html" id="navHome" data-i18n="nav_home">首页</a>
+      <button class="major-selector" id="majorSelectorBtn" data-i18n="major_selector">💻 专业 ▾</button>
+      <a href="index.html" id="navCourses" data-i18n="nav_courses">课程</a>
+      <a href="career.html" id="navCareer" data-i18n="nav_career">职业</a>
+      <a href="discussion.html" class="active" id="navDiscuss" data-i18n="nav_discuss">讨论区</a>
+      <a href="chat.html" id="navChat" data-i18n="nav_chat">聊天室</a>
+      <a href="profile.html" id="navProfile" data-i18n="nav_profile">个人中心</a>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn" id="langBtn">🌐</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" data-lang="zh">
+          <span class="lang-icon">🇨🇳</span>
+          <span class="lang-label" data-i18n="lang_zh">中文</span>
+        </div>
+        <div class="lang-option" data-lang="en">
+          <span class="lang-icon">🇺🇸</span>
+          <span class="lang-label" data-i18n="lang_en">English</span>
+        </div>
+      </div>
+    </div>
+    <div class="theme-switcher">
+      <button class="theme-btn" id="themeBtn">🎨</button>
+      <div class="theme-dropdown" id="themeDropdown">
+        <div class="theme-option active" data-theme="warm-dark">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-label" data-i18n="theme_warm_dark">治愈深色</span>
+        </div>
+        <div class="theme-option" data-theme="light">
+          <span class="theme-icon">☀️</span>
+          <span class="theme-label" data-i18n="theme_light">明亮浅色</span>
+        </div>
+        <div class="theme-option" data-theme="dark">
+          <span class="theme-icon">⚡</span>
+          <span class="theme-label" data-i18n="theme_dark">深邃极客</span>
+        </div>
+      </div>
+    </div>
+    <div class="user-area" id="userArea"></div>
+  </div>
+
+  <!-- 专业选择弹窗 -->
+  <div class="modal-overlay" id="majorModal">
+    <div class="modal">
+      <h2>选择专业</h2>
+      <div id="majorList" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+    </div>
+  </div>
+  
+  <!-- 登录弹窗 -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal login-modal">
+      <button class="modal-close" id="closeLoginModal">✕</button>
+      <h2>登录</h2>
+      <div class="login-tabs">
+        <span class="login-tab active" data-tab="sms">手机号登录</span>
+        <span class="login-tab" data-tab="password">密码登录</span>
+      </div>
+      <div id="smsForm">
+        <div class="sms-hint">⚠️ 当前为模拟环境，真实短信需接入后端服务</div>
+        <div class="input-group"><input type="tel" id="phoneInput" placeholder="手机号"></div>
+        <div class="input-group sms-row">
+          <input type="text" id="smsCodeInput" placeholder="短信验证码">
+          <button class="sms-send-btn" id="sendSmsBtn">获取验证码</button>
+        </div>
+      </div>
+      <div id="passwordForm" style="display:none;">
+        <div class="input-group"><input type="text" id="userInput" placeholder="手机号/邮箱/用户名"></div>
+        <div class="input-group">
+          <input type="password" id="passwordInput" placeholder="密码">
+          <span class="toggle-password" id="togglePassword" style="position:absolute; right:1rem; top:50%; transform:translateY(-50%); cursor:pointer; color:var(--text-muted);">👁</span>
+        </div>
+      </div>
+      <!-- 拼图验证 -->
+      <div class="puzzle-container" id="puzzleBox">
+        <canvas id="puzzleCanvas" class="puzzle-canvas"></canvas>
+      </div>
+      <div class="puzzle-slider-box" id="puzzleSliderBox">
+        <div class="puzzle-track"></div>
+        <div class="puzzle-slider" id="puzzleSlider">→</div>
+      </div>
+      <button class="submit-btn" id="loginSubmitBtn" disabled>登录</button>
+      <div class="other-login">
+        <p>其他登录方式</p>
+        <div class="social-icons">
+          <div class="social-icon" id="emailLogin" title="邮箱登录">📧</div>
+          <div class="social-icon" id="wechatLogin" title="微信登录">💬</div>
+          <div class="social-icon" id="qqLogin" title="QQ登录">🐧</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main-content" id="mainContent"></div>
+
+  <!-- 发帖按钮 -->
+  <button class="fab" id="newThreadBtn" title="发布新帖" style="display:none;">+</button>
+
+  <!-- 发帖弹窗 -->
+  <div class="modal-overlay" id="newThreadModal">
+    <div class="modal">
+      <h3>📝 发布新帖子</h3>
+      <input type="text" id="threadTitleInput" placeholder="帖子标题">
+      <textarea id="threadContentInput" placeholder="分享你的问题或心得..."></textarea>
+      <div style="margin-bottom:0.8rem;">
+        <label style="display:block; color:var(--text-secondary); font-size:0.85rem; margin-bottom:0.4rem;">课程归属 <span style="color:var(--accent-secondary);">*</span></label>
+        <select id="threadCourseSelect" style="width:100%; border:1px solid var(--border); border-radius:var(--radius-input); padding:0.8rem 1rem; background:var(--bg-card); color:var(--text-primary); font-family:inherit; outline:none;">
+          <option value="">综合讨论</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-cancel" id="cancelThreadBtn">取消</button>
+        <button class="btn btn-primary" id="publishThreadBtn">发布</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ========== 主题系统 ==========
+    const THEME_KEY = 'cs_platform_theme';
+    const DEFAULT_THEME = 'warm-dark';
+
+    function getTheme() {
+      return localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+    }
+
+    function setTheme(themeName) {
+      localStorage.setItem(THEME_KEY, themeName);
+      applyTheme(themeName);
+      updateThemeUI(themeName);
+    }
+
+    function applyTheme(themeName) {
+      const html = document.documentElement;
+      if (themeName === 'warm-dark') {
+        html.removeAttribute('data-theme');
+      } else {
+        html.setAttribute('data-theme', themeName);
+      }
+    }
+
+    function updateThemeUI(themeName) {
+      document.querySelectorAll('.theme-option').forEach(opt => {
+        opt.classList.toggle('active', opt.dataset.theme === themeName);
+      });
+      const themeBtn = document.getElementById('themeBtn');
+      const icons = { 'warm-dark': '🎨', 'light': '☀️', 'dark': '⚡' };
+      themeBtn.textContent = icons[themeName] || '🎨';
+    }
+
+    // 主题切换事件
+    const themeBtn = document.getElementById('themeBtn');
+    const themeDropdown = document.getElementById('themeDropdown');
+
+    themeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      themeDropdown.classList.toggle('active');
+    });
+
+    document.querySelectorAll('.theme-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        setTheme(opt.dataset.theme);
+        themeDropdown.classList.remove('active');
+      });
+    });
+
+    document.addEventListener('click', () => {
+      themeDropdown.classList.remove('active');
+    });
+
+    // ========== 全局配置 ==========
+    const API_BASE = 'http://localhost:3000/api';
+    const majors = [
+      { id: 'cs', name: '计算机科学与技术', icon: '💻', available: true },
+      { id: 'ds', name: '数据科学', icon: '📊', available: false }
+    ];
+    const allCourses = [
+      { id: "csintro", name: "计算机导论", semester: "大一上" },
+      { id: "clang", name: "程序设计基础（C语言）", semester: "大一上" },
+      { id: "math1", name: "高等数学A（一）", semester: "大一上" },
+      { id: "eng1", name: "大学英语I", semester: "大一上" },
+      { id: "moral", name: "思想道德与法治", semester: "大一上" },
+      { id: "military", name: "军事理论", semester: "大一上" },
+      { id: "sport1", name: "体育（一）", semester: "大一上" },
+      { id: "math2", name: "高等数学A（二）", semester: "大一下" },
+      { id: "linalg", name: "线性代数", semester: "大一下" },
+      { id: "discrete", name: "离散数学", semester: "大一下" },
+      { id: "digitlogic", name: "数字逻辑设计", semester: "大一下" },
+      { id: "oop", name: "面向对象程序设计", semester: "大一下" },
+      { id: "eng2", name: "大学英语II", semester: "大一下" },
+      { id: "history", name: "中国近现代史纲要", semester: "大一下" },
+      { id: "sport2", name: "体育（二）", semester: "大一下" },
+      { id: "datastruct", name: "数据结构", semester: "大二上" },
+      { id: "comporg", name: "计算机组成原理", semester: "大二上" },
+      { id: "prob", name: "概率论与数理统计", semester: "大二上" },
+      { id: "phys1", name: "大学物理（上）", semester: "大二上" },
+      { id: "marx", name: "马克思主义基本原理", semester: "大二上" },
+      { id: "sport3", name: "体育（三）", semester: "大二上" },
+      { id: "os", name: "操作系统", semester: "大二下" },
+      { id: "network", name: "计算机网络", semester: "大二下" },
+      { id: "database", name: "数据库原理与应用", semester: "大二下" },
+      { id: "algorithm", name: "算法设计与分析", semester: "大二下" },
+      { id: "phys2", name: "大学物理（下）", semester: "大二下" },
+      { id: "mao", name: "毛泽东思想和中国特色社会主义理论体系概论", semester: "大二下" },
+      { id: "sport4", name: "体育（四）", semester: "大二下" },
+      { id: "compiler", name: "编译原理", semester: "大三上" },
+      { id: "softeng", name: "软件工程", semester: "大三上" },
+      { id: "linux", name: "Linux操作系统与应用", semester: "大三上" },
+      { id: "webdev", name: "Web应用开发", semester: "大三上" },
+      { id: "proeng", name: "专业英语", semester: "大三上" },
+      { id: "aiintro", name: "人工智能导论", semester: "大三下" },
+      { id: "bigdata", name: "大数据应用技术", semester: "大三下" },
+      { id: "embedded", name: "嵌入式系统开发与应用", semester: "大三下" },
+      { id: "nettech", name: "计算机网络技术", semester: "大三下" },
+      { id: "netsec", name: "网络安全技术", semester: "大三下" },
+      { id: "netinteg", name: "网络系统集成与管理", semester: "大三下" },
+      { id: "webmgt", name: "网站设计与管理", semester: "大三下" },
+      { id: "cloud", name: "云计算技术及应用", semester: "大三下" },
+      { id: "javaprog", name: "JAVA程序设计", semester: "大三下" },
+      { id: "mobiledev", name: "移动应用程序开发", semester: "大三下" },
+      { id: "largedb", name: "大型数据库应用", semester: "大三下" },
+      { id: "newtech", name: "新技术专题", semester: "大三下" },
+      { id: "capstone", name: "毕业设计（论文）", semester: "大四" },
+      { id: "careerplan", name: "职业规划与就业指导", semester: "大四" }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const currentMajor = params.get('major') || 'cs';
+    const currentCourseId = params.get('courseId');
+
+    // ========== 工具函数 ==========
+    function setMajor(majorId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('major', majorId);
+      url.searchParams.delete('courseId');
+      window.location.href = url.toString();
+    }
+    function getMajorUrl(path, extraParams = {}) {
+      const url = new URL(path, window.location.origin);
+      url.searchParams.set('major', currentMajor);
+      for (const [key, value] of Object.entries(extraParams)) {
+        url.searchParams.set(key, value);
+      }
+      return url.pathname + url.search;
+    }
+    function updateNavLinks() {
+      document.getElementById('logoLink').href = getMajorUrl('home.html');
+      document.getElementById('navHome').href = getMajorUrl('home.html');
+      document.getElementById('navCourses').href = getMajorUrl('index.html');
+      document.getElementById('navCareer').href = getMajorUrl('career.html');
+      document.getElementById('navDiscuss').href = getMajorUrl('discussion.html');
+      document.getElementById('navChat').href = getMajorUrl('chat.html');
+      document.getElementById('navProfile').href = getMajorUrl('profile.html');
+    }
+
+    // 昵称
+    const nicknameKey = 'discussion_nickname';
+    function getNickname() { return localStorage.getItem(nicknameKey) || '匿名同学'; }
+
+    // ========== 用户认证工具 ==========
+    function getToken() {
+      return localStorage.getItem('cs_platform_token');
+    }
+    function setToken(token) {
+      localStorage.setItem('cs_platform_token', token);
+    }
+    function getAuthHeaders() {
+      const token = getToken();
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
+    // ========== 数据层 (API + localStorage 回退) ==========
+    function getStorageKey() {
+      return `forum_${currentMajor}_global`;
+    }
+
+    // 迁移旧按课程隔离的数据到全局存储
+    function initMigration() {
+      const globalKey = getStorageKey();
+      let allThreads = [];
+      try {
+        const existing = JSON.parse(localStorage.getItem(globalKey)) || [];
+        allThreads = existing;
+      } catch (e) { allThreads = []; }
+
+      const existingIds = new Set(allThreads.map(t => t.id));
+      let migrated = false;
+
+      // 遍历所有 localStorage 键，找到旧版 forum_cs_xxx 格式的键
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith(`forum_${currentMajor}_`)) continue;
+        if (key === globalKey) continue;
+
+        try {
+          const oldThreads = JSON.parse(localStorage.getItem(key)) || [];
+          oldThreads.forEach(t => {
+            if (existingIds.has(t.id)) return;
+            // 旧帖子缺少 courseId/courseName/grade，补充默认值
+            if (!t.hasOwnProperty('courseId')) {
+              t.courseId = key.replace(`forum_${currentMajor}_`, '') === 'global' ? null : key.replace(`forum_${currentMajor}_`, '');
+              // 尝试从 courseId 反查课程信息
+              const foundCourse = allCourses.find(c => c.id === t.courseId);
+              t.courseName = foundCourse ? foundCourse.name : '综合讨论';
+              t.grade = foundCourse ? foundCourse.semester.replace(/[上下]/g, '') : '';
+            }
+            allThreads.push(t);
+            existingIds.add(t.id);
+            migrated = true;
+          });
+          // 迁移完成后删除旧键
+          localStorage.removeItem(key);
+        } catch (e) { /* 跳过损坏的数据 */ }
+      }
+
+      if (migrated) {
+        try {
+          localStorage.setItem(globalKey, JSON.stringify(allThreads));
+        } catch (e) { /* 存储满时静默失败 */ }
+      }
+    }
+
+    // 从 API 获取帖子列表，失败则用 localStorage
+    async function fetchThreads() {
+      try {
+        const res = await fetch(`${API_BASE}/discussions?major=${currentMajor}`);
+        if (!res.ok) throw new Error('后端错误');
+        const threads = await res.json();
+        return threads.map(t => ({
+          id: t._id,
+          title: t.title,
+          content: t.content,
+          nickname: t.author ? t.author.nickname : '匿名同学',
+          courseId: t.courseId || null,
+          courseName: t.courseName || '综合讨论',
+          grade: t.grade || '',
+          time: t.createdAt,
+          likes: t.likesCount || 0,
+          replies: t.replies || []
+        }));
+      } catch (err) {
+        console.warn('后端获取帖子失败，使用本地数据', err);
+        try {
+          return JSON.parse(localStorage.getItem(getStorageKey())) || [];
+        } catch { return []; }
+      }
+    }
+
+    // 获取帖子详情（含回复）
+    async function fetchThreadDetail(threadId) {
+      try {
+        const res = await fetch(`${API_BASE}/discussions/thread/${threadId}`);
+        if (!res.ok) throw new Error('后端错误');
+        const { thread, replies } = await res.json();
+        const repliesFrontend = replies.map(r => ({
+          id: r._id,
+          nickname: r.author ? r.author.nickname : '匿名同学',
+          text: r.content,
+          time: r.createdAt,
+          likes: r.likesCount || 0
+        }));
+        return {
+          id: thread._id,
+          title: thread.title,
+          content: thread.content,
+          nickname: thread.author ? thread.author.nickname : '匿名同学',
+          time: thread.createdAt,
+          likes: thread.likesCount || 0,
+          replies: repliesFrontend
+        };
+      } catch (err) {
+        console.warn('后端获取详情失败，尝试本地', err);
+        const localThreads = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+        const localThread = localThreads.find(t => t.id === threadId);
+        return localThread || null;
+      }
+    }
+
+    // 发布新帖
+    async function postNewThread(title, content, courseId, courseName, grade) {
+      const nickname = getNickname();
+      try {
+        const res = await fetch(`${API_BASE}/discussions/thread`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ title, content, courseId, courseName, grade, major: currentMajor })
+        });
+        if (!res.ok) throw new Error('发帖失败');
+        return await res.json();
+      } catch (err) {
+        alert('发帖失败，请先登录！');
+        // 回退到本地
+        const localThreads = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+        const newLocalThread = {
+          id: Date.now().toString(36),
+          title,
+          content,
+          nickname,
+          courseId: courseId || null,
+          courseName: courseName || '综合讨论',
+          grade: grade || '',
+          time: new Date().toISOString(),
+          likes: 0,
+          replies: []
+        };
+        localThreads.push(newLocalThread);
+        localStorage.setItem(getStorageKey(), JSON.stringify(localThreads));
+        return newLocalThread;
+      }
+    }
+
+    // 回复帖子
+    async function postReply(threadId, content) {
+      const nickname = getNickname();
+      try {
+        const res = await fetch(`${API_BASE}/discussions/thread/${threadId}/reply`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ content })
+        });
+        if (!res.ok) throw new Error('回复失败');
+        return await res.json();
+      } catch (err) {
+        alert('回复失败，请先登录！');
+        const localThreads = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+        const thread = localThreads.find(t => t.id === threadId);
+        if (thread) {
+          if (!thread.replies) thread.replies = [];
+          thread.replies.push({
+            id: Date.now().toString(36),
+            nickname,
+            text: content,
+            time: new Date().toISOString(),
+            likes: 0
+          });
+          localStorage.setItem(getStorageKey(), JSON.stringify(localThreads));
+          renderThreadDetail(threadId); // 重新渲染详情
+        }
+        return null;
+      }
+    }
+
+    // 点赞帖子
+    async function likeThread(threadId) {
+      var liked = getLikedSet();
+      if (liked[threadId]) return;
+      liked[threadId] = true;
+      saveLikedSet(liked);
+
+      try {
+        await fetch(`${API_BASE}/discussions/thread/${threadId}/like`, { 
+          method: 'POST',
+          headers: getAuthHeaders()
+        });
+      } catch (err) {}
+
+      var threads = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+      var t = threads.find(function(th) { return th.id === threadId; });
+      if (t) { t.likes = (t.likes || 0) + 1; localStorage.setItem(getStorageKey(), JSON.stringify(threads)); }
+
+      var currentThread = window._viewedThread;
+      if (currentThread && currentThread.id === threadId) {
+        currentThread.likes = (currentThread.likes || 0) + 1;
+      }
+    }
+
+    async function likeReply(replyId) {
+      var liked = getLikedSet();
+      if (liked[replyId]) return;
+      liked[replyId] = true;
+      saveLikedSet(liked);
+
+      try {
+        await fetch(`${API_BASE}/discussions/reply/${replyId}/like`, { 
+          method: 'POST',
+          headers: getAuthHeaders()
+        });
+      } catch (err) {}
+
+      var threads = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+      var found = false;
+      for (var i = 0; i < threads.length; i++) {
+        var replies = threads[i].replies || [];
+        var r = replies.find(function(rp) { return rp.id === replyId; });
+        if (r) { r.likes = (r.likes || 0) + 1; found = true; break; }
+      }
+      if (found) localStorage.setItem(getStorageKey(), JSON.stringify(threads));
+
+      var currentThread = window._viewedThread;
+      if (currentThread && currentThread.replies) {
+        var cr = currentThread.replies.find(function(rp) { return rp.id === replyId; });
+        if (cr) { cr.likes = (cr.likes || 0) + 1; }
+      }
+    }
+
+    function getLikedSet() {
+      try { return JSON.parse(localStorage.getItem('cs_liked_ids') || '{}'); } catch(e) { return {}; }
+    }
+    function saveLikedSet(obj) {
+      try { localStorage.setItem('cs_liked_ids', JSON.stringify(obj)); } catch(e) {}
+    }
+
+    // 界面元素
+    const mainContent = document.getElementById('mainContent');
+    const fab = document.getElementById('newThreadBtn');
+    const majorModal = document.getElementById('majorModal');
+
+    // 事件委托：点赞主帖和回复
+    mainContent.addEventListener('click', async function(e) {
+      var likeBtn = e.target.closest('#likeThreadBtn');
+      if (likeBtn) {
+        e.preventDefault();
+        var t = window._viewedThread;
+        if (!t) return;
+        await likeThread(t.id);
+        var liked = getLikedSet();
+        var isLiked = liked[t.id];
+        likeBtn.textContent = (isLiked ? '❤️' : '👍') + ' ' + (t.likes || 0);
+        likeBtn.style.color = isLiked ? '#ef4444' : '#64748b';
+        return;
+      }
+      var replyBtn = e.target.closest('.like-reply-btn');
+      if (replyBtn) {
+        e.preventDefault();
+        var rid = replyBtn.dataset.id;
+        await likeReply(rid);
+        var t2 = window._viewedThread;
+        if (t2 && t2.replies) {
+          var rr = t2.replies.find(function(rp) { return rp.id === rid; });
+          if (rr) {
+            var liked2 = getLikedSet();
+            var isLiked2 = liked2[rid];
+            replyBtn.textContent = (isLiked2 ? '❤️' : '👍') + ' ' + (rr.likes || 0);
+            replyBtn.style.color = isLiked2 ? '#ef4444' : '#64748b';
+          }
+        }
+        return;
+      }
+
+      var recallThreadBtn = e.target.closest('.recall-thread-btn');
+      if (recallThreadBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var tid = recallThreadBtn.dataset.threadId;
+        if (!confirm('撤回后帖子将被删除，但有价值的讨论可能丢失。确认撤回吗？')) return;
+        var threads = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+        var t = threads.find(function(th) { return th.id === tid; });
+        if (t) { t.deleted = true; localStorage.setItem(getStorageKey(), JSON.stringify(threads)); }
+        renderThreadList();
+        return;
+      }
+
+      var recallDetailBtn = e.target.closest('#recallThreadDetailBtn');
+      if (recallDetailBtn) {
+        e.preventDefault();
+        var tid2 = recallDetailBtn.dataset.threadId;
+        if (!confirm('撤回后帖子将被删除，但有价值的讨论可能丢失。确认撤回吗？')) return;
+        var threads2 = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+        var t2 = threads2.find(function(th) { return th.id === tid2; });
+        if (t2) { t2.deleted = true; localStorage.setItem(getStorageKey(), JSON.stringify(threads2)); }
+        renderThreadList();
+        return;
+      }
+
+      var recallReplyBtn = e.target.closest('.recall-reply-btn');
+      if (recallReplyBtn) {
+        e.preventDefault();
+        var rid2 = recallReplyBtn.dataset.replyId;
+        var tid3 = recallReplyBtn.dataset.threadId;
+        if (!confirm('撤回后回复将被删除。确认撤回吗？')) return;
+        var threads3 = JSON.parse(localStorage.getItem(getStorageKey()) || '[]');
+        var t3 = threads3.find(function(th) { return th.id === tid3; });
+        if (t3 && t3.replies) {
+          var r = t3.replies.find(function(rp) { return rp.id === rid2; });
+          if (r) { r.deleted = true; localStorage.setItem(getStorageKey(), JSON.stringify(threads3)); }
+        }
+        renderThreadDetail(tid3);
+      }
+    });
+
+    // ========== 专业弹窗 ==========
+    document.getElementById('majorSelectorBtn').addEventListener('click', () => {
+      renderMajorList();
+      majorModal.classList.add('active');
+    });
+    majorModal.addEventListener('click', (e) => { if (e.target === majorModal) majorModal.classList.remove('active'); });
+    function renderMajorList() {
+      const list = document.getElementById('majorList');
+      list.innerHTML = majors.map(m => {
+        const sel = m.id === currentMajor ? 'selected' : '';
+        const label = m.available ? `${m.icon} ${m.name}` : `${m.icon} ${m.name}（即将上线）`;
+        return `<div class="major-option ${sel}" data-major="${m.id}">${label}</div>`;
+      }).join('');
+      list.querySelectorAll('.major-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const mid = opt.dataset.major;
+          if (majors.find(m => m.id === mid)?.available) setMajor(mid);
+        });
+      });
+    }
+
+    // ========== 主视图切换 ==========
+    let allThreads = [];
+    let lastScrollY = 0;
+    let filterNavVisible = true;
+    let scrollHandlerBound = false;
+    let currentFilter = 'all';
+
+    // ========== 种子帖子：首次进入讨论区时注入社区氛围帖子 ==========
+    function seedThreads() {
+      var storageKey = getStorageKey();
+      var existing = [];
+      try { existing = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch(e) {}
+      if (existing.length > 0) return;
+
+      var nicks = ['数据结构课代表','爱摸鱼的网工','考研狗一枚','计科小菜鸡','前端练习生',
+        '后端搬砖工','算法萌新','OS受害者','数据库小学生','调bug到天亮','C语言钉子户',
+        'Java八股选手','Python炼丹师','嵌入式小白','AI方向迷茫中'];
+      var threads = [
+        {title:'学了链表但不知道它到底有什么用，求大佬指点',content:'数据结构课上学了单链表、双链表，代码会写了，但不知道实际工作中哪里会用到？感觉很抽象啊',nick:'计科小菜鸡',courseId:'datastruct',grade:'大二',replies:[
+          {content:'浏览器前进后退就是用双链表实现的，LRU缓存也是哈希表+双向链表哦',nick:'数据结构课代表'},
+          {content:'面了腾讯，面试官让我手写链表反转，直接挂了…',nick:'考研狗一枚'},
+          {content:'Linux内核里大量用链表管理进程，实际项目里真的很多',nick:'后端搬砖工'}
+        ]},
+        {title:'计组的补码看了一下午终于懂了，分享笔记',content:'一直搞不懂为什么负数要用补码，看了好几个视频又想了好久，现在总算是明白了。有没有人需要我分享一下笔记的？',nick:'OS受害者',courseId:'comporg',grade:'大二',replies:[
+          {content:'求分享！我到现在还记不住补码和反码的区别',nick:'C语言钉子户'},
+          {content:'楼主好人，可以发一下吗？我也在学',nick:'计科小菜鸡'},
+          {content:'补码其实就是模运算，理解成时钟绕圈就懂了',nick:'数据结构课代表'}
+        ]},
+        {title:'操作系统进程调度那块，有没有好的理解方法？',content:'进程状态转换、PCB、上下文切换...感觉概念好多，抓不住重点。有没有好的记忆方法或者类比？',nick:'OS受害者',courseId:'os',grade:'大二',replies:[
+          {content:'把进程想象成餐厅客人：就绪=排队等位，运行=正在吃，阻塞=等菜中',nick:'后端搬砖工'},
+          {content:'推荐看《操作系统概念》恐龙书，讲得很清楚',nick:'考研狗一枚'},
+          {content:'先理解五状态模型，再看具体调度算法，逻辑就通了',nick:'算法萌新'}
+        ]},
+        {title:'计算机网络TCP三次握手四次挥手，背了就忘怎么办',content:'每次考试前突击背一遍，考完就忘了。有没有形象一点的记忆方法？或者有好的图解资料？',nick:'调bug到天亮',courseId:'network',grade:'大二',replies:[
+          {content:'三次握手=打电话：喂听得到吗→听得到你听得到吗→听得到咱开始聊',nick:'前端练习生'},
+          {content:'哔哩哔哩上有个动画讲得巨好，搜"TCP三次握手动画"',nick:'爱摸鱼的网工'},
+          {content:'记住：SYN→SYN+ACK→ACK，三次就够了，多了浪费',nick:'数据结构课代表'}
+        ]},
+        {title:'C语言指针怎么学？我感觉指针是我一生的敌人',content:'大一学C语言，指针这块卡了一个月了。int *p和int **p有什么区别？什么时候用&？求大佬们分享一下学习经验',nick:'C语言钉子户',courseId:'clang',grade:'大一',replies:[
+          {content:'画图！在纸上画内存格子，指针就是箭头指向某个格子，秒懂',nick:'计科小菜鸡'},
+          {content:'*p表示取p指向的值，&a表示取a的地址。多写代码，写着写着就悟了',nick:'后端搬砖工'},
+          {content:'推荐《C和指针》这本书，讲得特别透彻',nick:'考研狗一枚'},
+          {content:'int *p是一级指针指向int，int **p是二级指针指向int*，套娃罢了',nick:'算法萌新'}
+        ]},
+        {title:'离散数学到底有什么用？感觉和编程完全没关系',content:'大一在学离散数学，集合论、逻辑、图论...感觉和写代码完全不搭边。这门课真的重要吗？',nick:'C语言钉子户',courseId:'discrete',grade:'大一',replies:[
+          {content:'数据库的SQL本质就是集合运算，图论是算法的基础，处处都是离散数学',nick:'数据库小学生'},
+          {content:'等你学算法的时候就知道图论多重要了，DFS/BFS/最短路径都是图论',nick:'算法萌新'},
+          {content:'命题逻辑对写if-else条件判断很有帮助，真的',nick:'前端练习生'}
+        ]},
+        {title:'数据库SQL写得出来但性能很差，怎么优化？',content:'面试总被问SQL优化，我说加索引就没然后了...到底怎么系统学SQL优化？',nick:'数据库小学生',courseId:'database',grade:'大二',replies:[
+          {content:'explain分析执行计划！先看看是全表扫描还是走索引了',nick:'后端搬砖工'},
+          {content:'最左前缀原则、覆盖索引、避免select *，这些都是基本功',nick:'Java八股选手'},
+          {content:'推荐《高性能MySQL》，虽然厚但是真有用',nick:'考研狗一枚'}
+        ]},
+        {title:'算法好难，从什么开始刷题比较好？',content:'LeetCode上1000多道题，完全不知道从哪里开始。有没有推荐的刷题路线？',nick:'算法萌新',courseId:'algorithm',grade:'大三',replies:[
+          {content:'按标签刷：数组→链表→栈→队列→树→图，由简到难',nick:'数据结构课代表'},
+          {content:'代码随想录！跟着Carl的思路走，非常系统',nick:'前端练习生'},
+          {content:'别一上来就刷hard，简单题先把基础数据结构练熟再说',nick:'后端搬砖工'}
+        ]},
+        {title:'编译原理是不是计算机最难的一门课？',content:'这学期刚开编译原理，老师第一节课就画了个超复杂的图...学过的学长学姐来分享一下经验呗',nick:'计科小菜鸡',courseId:'compiler',grade:'大三',replies:[
+          {content:'编译原理确实硬核，但把词法分析、语法分析、语义分析三个阶段的职责搞清楚就不乱了',nick:'考研狗一枚'},
+          {content:'建议跟着实现一个小型编译器，比如用Python写个简单的计算器编译器',nick:'后端搬砖工'},
+          {content:'最难的是中间代码优化，但考试一般不会考太深',nick:'算法萌新'}
+        ]},
+        {title:'大二了还不会Git，感觉自己是个假程序员',content:'一直用U盘拷代码，最近才知道有Git这种东西...求问入门Git最快的方法？',nick:'爱摸鱼的网工',courseId:'softeng',grade:'大三',replies:[
+          {content:'git init→git add→git commit→git push，先记住这四步走天下',nick:'前端练习生'},
+          {content:'推荐廖雪峰的Git教程，半天就能上手',nick:'后端搬砖工'},
+          {content:'装个GitHub Desktop，图形界面操作，新手友好',nick:'Java八股选手'}
+        ]}
+      ];
+
+      threads.forEach(function(t, i) {
+        var now = Date.now();
+        var repliesWithId = (t.replies || []).map(function(r, ri) {
+          return {
+            id: 'seed_reply_' + i + '_' + ri,
+            content: r.content,
+            nickname: r.nick,
+            time: new Date(now - (threads.length - i) * 7200000 + ri * 600000).toISOString(),
+            likes: Math.floor(Math.random() * 8)
+          };
+        });
+        existing.push({
+          id: 'seed_thread_' + i,
+          title: t.title,
+          content: t.content,
+          nickname: t.nick,
+          courseId: t.courseId || null,
+          courseName: t.courseId ? (allCourses.find(function(c){return c.id===t.courseId;})||{}).name||'' : '',
+          grade: t.grade || '',
+          time: new Date(now - (threads.length - i) * 7200000).toISOString(),
+          likes: Math.floor(Math.random() * 15) + 3,
+          replies: repliesWithId
+        });
+      });
+
+      try { localStorage.setItem(storageKey, JSON.stringify(existing)); } catch(e) {}
+    }
+
+    // 进入讨论区直接展示全站帖子
+    seedThreads();
+    renderThreadList();
+    fab.style.display = 'flex';
+
+    // 根据课程ID筛选的课程选择页（已废弃，保留空函数兼容）
+    function renderCourseSelect() {}
+
+    // 构建筛选导航条 HTML
+    function buildFilterNav() {
+      let tagsHtml = '<div class="filter-tag active" data-filter="all">全部</div>';
+      const grades = ['大一','大二','大三','大四'];
+      grades.forEach(g => tagsHtml += `<div class="filter-tag" data-filter="grade-${g}">${g}</div>`);
+      const semesterOrder = ['大一上','大一下','大二上','大二下','大三上','大三下','大四上','大四下'];
+      const sortedCourses = [...allCourses].sort((a,b) => semesterOrder.indexOf(a.semester) - semesterOrder.indexOf(b.semester));
+      sortedCourses.forEach(c => tagsHtml += `<div class="filter-tag" data-filter="course-${c.id}">${c.name}</div>`);
+      return tagsHtml;
+    }
+
+    // 绑定筛选标签点击事件
+    function bindFilterTags() {
+      document.querySelectorAll('.filter-tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+          document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+          tag.classList.add('active');
+          applyFilter(tag.dataset.filter);
+        });
+      });
+    }
+
+    // 筛选帖子并渲染
+    function applyFilter(filterValue) {
+      currentFilter = filterValue;
+      let filtered;
+      if (filterValue === 'all') {
+        filtered = allThreads;
+      } else if (filterValue.startsWith('grade-')) {
+        const grade = filterValue.replace('grade-', '');
+        filtered = allThreads.filter(t => t.grade === grade);
+      } else if (filterValue.startsWith('course-')) {
+        const courseId = filterValue.replace('course-', '');
+        filtered = allThreads.filter(t => t.courseId === courseId);
+      } else {
+        filtered = allThreads;
+      }
+      renderFilteredList(filtered);
+    }
+
+    // 根据筛选结果渲染帖子列表
+    function renderFilteredList(threads) {
+      const listContainer = document.getElementById('threadListContainer');
+      const filterNav = document.getElementById('filterNav');
+      if (!listContainer) return;
+
+      if (threads.length === 0) {
+        listContainer.innerHTML = `<div style="text-align:center; padding:3rem 1rem;">
+          <div style="font-size:3rem; margin-bottom:1rem;">📭</div>
+          <p style="color:var(--text-secondary); font-size:1rem;">该分类下暂无帖子</p>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.5rem;">点击右下角 + 发布第一个帖子吧</p>
+        </div>`;
+        return;
+      }
+
+      listContainer.innerHTML = '';
+      const sorted = [...threads].sort((a,b) => new Date(b.time) - new Date(a.time));
+      var nickname = getNickname();
+      sorted.forEach(t => {
+        if (t.deleted) return;
+        var isOwn = (nickname === t.nickname);
+        const card = document.createElement('div');
+        card.className = 'thread-card';
+        const gradeTag = t.grade ? `<span class="thread-tag grade-tag">${t.grade}</span>` : '';
+        const courseTag = t.courseName ? `<span class="thread-tag course-tag">📖 ${t.courseName}</span>` : '';
+        var deletedLabel = t.deleted ? '<span style="color:var(--text-muted);font-style:italic;font-size:0.85rem;">此帖子已撤回</span>' : escHtml((t.content || '').substring(0,60)) || '（无内容）';
+        card.innerHTML = `
+          <div class="thread-title">${t.deleted ? '<span style="color:var(--text-muted);font-style:italic;">此帖子已撤回</span>' : escHtml(t.title)}</div>
+          <div class="thread-preview">${deletedLabel}</div>
+          <div class="thread-meta">
+            <span>🧑 ${escHtml(t.nickname)}</span>
+            ${gradeTag}
+            ${courseTag}
+            <span>💬 ${t.replies ? t.replies.length : 0}</span>
+            <span>👍 ${t.likes || 0}</span>
+            <span>${timeAgo(t.time)}</span>
+            ${isOwn && !t.deleted ? '<button class="recall-thread-btn" data-thread-id="' + t.id + '" style="margin-left:auto;background:none;border:1px solid var(--border);color:var(--text-muted);font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:999px;cursor:pointer;">撤回</button>' : ''}
+          </div>
+        `;
+        if (!t.deleted) card.addEventListener('click', (e) => { if (!e.target.closest('.recall-thread-btn')) renderThreadDetail(t.id); });
+        listContainer.appendChild(card);
+      });
+    }
+
+    async function renderThreadList() {
+      mainContent.innerHTML = '<p style="text-align:center;color:var(--text-muted);">加载中...</p>';
+
+      allThreads = await fetchThreads();
+
+      mainContent.innerHTML = '';
+
+      // 构建筛选导航条
+      const filterNav = document.createElement('div');
+      filterNav.className = 'filter-nav';
+      filterNav.id = 'filterNav';
+      filterNav.innerHTML = buildFilterNav();
+      mainContent.appendChild(filterNav);
+
+      // 帖子列表容器
+      const listContainer = document.createElement('div');
+      listContainer.className = 'thread-list';
+      listContainer.id = 'threadListContainer';
+      mainContent.appendChild(listContainer);
+
+      // 绑定标签事件
+      bindFilterTags();
+
+      // 如果 URL 带 courseId 参数且是首次加载，自动选中对应课程标签
+      // 否则恢复上次的筛选状态
+      const useFilter = currentCourseId ? `course-${currentCourseId}` : currentFilter;
+      const targetTag = document.querySelector(`.filter-tag[data-filter="${useFilter}"]`);
+      if (targetTag) {
+        document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+        targetTag.classList.add('active');
+        applyFilter(useFilter);
+      } else {
+        applyFilter('all');
+      }
+
+      // 绑定滚动显隐（仅一次，防止重复绑定）
+      if (!scrollHandlerBound) {
+        scrollHandlerBound = true;
+        const scrollContainer = mainContent;
+        scrollContainer.addEventListener('scroll', () => {
+          const currentY = scrollContainer.scrollTop;
+          const nav = document.getElementById('filterNav');
+          if (!nav) return;
+          if (currentY > lastScrollY && currentY > 60) {
+            nav.classList.add('filter-nav-hidden');
+          } else {
+            nav.classList.remove('filter-nav-hidden');
+          }
+          lastScrollY = currentY;
+        });
+
+        // 鼠标滚轮转为横向滚动导航条
+        filterNav.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          filterNav.scrollLeft += e.deltaY;
+        }, { passive: false });
+      }
+    }
+
+    async function renderThreadDetail(threadId) {
+      mainContent.innerHTML = '<p style="text-align:center;color:#94a3b8;">加载详情...</p>';
+      const thread = await fetchThreadDetail(threadId);
+      if (!thread) {
+        mainContent.innerHTML = '<p style="text-align:center;color:#ef4444;">帖子不存在</p>';
+        return;
+      }
+
+      window._viewedThread = thread;
+      var likedSet = getLikedSet();
+      var threadLiked = likedSet[threadId];
+      var threadLikes = thread.likes || 0;
+      var nickname = getNickname();
+      var isOwnThread = (nickname === thread.nickname);
+
+      mainContent.innerHTML = '';
+      // 返回列表
+      const backBtn = document.createElement('div');
+      backBtn.innerHTML = `<a href="#" id="backToList">← 返回帖子列表</a>`;
+      backBtn.style.marginBottom = '1rem';
+      backBtn.querySelector('#backToList').addEventListener('click', (e) => {
+        e.preventDefault();
+        renderThreadList();
+      });
+      mainContent.appendChild(backBtn);
+
+      // 主帖详情
+      const detail = document.createElement('div');
+      detail.className = 'thread-detail';
+      if (thread.deleted) {
+        detail.innerHTML = `
+          <h2 style="color:var(--text-muted);font-style:italic;">此帖子已撤回</h2>
+          <div style="margin-top:0.8rem; font-size:0.8rem; color:#94a3b8;">
+            🧑 ${escHtml(thread.nickname)} · ${timeAgo(thread.time)}
+          </div>
+        `;
+        mainContent.appendChild(detail);
+        return;
+      }
+      detail.innerHTML = `
+        <h2>${escHtml(thread.title)}</h2>
+        <div class="content">${escHtml(thread.content)}</div>
+        <div style="margin-top:0.8rem; font-size:0.8rem; color:#94a3b8;">
+          🧑 ${escHtml(thread.nickname)} · ${timeAgo(thread.time)}
+          <button id="likeThreadBtn" style="margin-left:1rem; background:none; border:none; cursor:pointer; font-size:0.85rem; ${threadLiked ? 'color:#ef4444;' : 'color:#64748b;'}">${threadLiked ? '❤️' : '👍'} ${threadLikes}</button>
+          ${isOwnThread ? '<button id="recallThreadDetailBtn" data-thread-id="' + threadId + '" style="margin-left:1rem;background:none;border:1px solid var(--border);color:var(--text-muted);font-size:0.8rem;padding:0.15rem 0.6rem;border-radius:999px;cursor:pointer;">撤回</button>' : ''}
+        </div>
+      `;
+      mainContent.appendChild(detail);
+
+      // 回复区域
+      const repliesSection = document.createElement('div');
+      repliesSection.className = 'replies-section';
+      repliesSection.innerHTML = '<h4 style="margin-top:1.5rem;">回复</h4>';
+      const replies = thread.replies || [];
+      replies.forEach((r) => {
+        if (r.deleted) return;
+        var rLiked = likedSet[r.id];
+        var rLikes = r.likes || 0;
+        var isOwnReply = (nickname === r.nickname);
+        const replyCard = document.createElement('div');
+        replyCard.className = 'reply-card';
+        replyCard.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+            <strong>${escHtml(r.nickname)}</strong>
+            <span>${timeAgo(r.time)}</span>
+          </div>
+          <div style="white-space:pre-wrap; margin:0.4rem 0;">${r.deleted ? '<span style="color:var(--text-muted);font-style:italic;">此回复已撤回</span>' : escHtml(r.content || r.text || '')}</div>
+          ${!r.deleted ? '<button class="like-reply-btn" data-id="' + r.id + '" style="background:none; border:none; cursor:pointer; font-size:0.75rem; ' + (rLiked ? 'color:#ef4444;' : 'color:#64748b;') + '">' + (rLiked ? '❤️' : '👍') + ' ' + rLikes + '</button>' : ''}
+          ${isOwnReply && !r.deleted ? '<button class="recall-reply-btn" data-reply-id="' + r.id + '" data-thread-id="' + threadId + '" style="margin-left:0.5rem;background:none;border:1px solid var(--border);color:var(--text-muted);font-size:0.7rem;padding:0.1rem 0.4rem;border-radius:999px;cursor:pointer;">撤回</button>' : ''}
+        `;
+        repliesSection.appendChild(replyCard);
+      });
+      mainContent.appendChild(repliesSection);
+
+      // 回复输入框
+      const inputArea = document.createElement('div');
+      inputArea.className = 'reply-input-area';
+      inputArea.innerHTML = `
+        <div style="display:flex; gap:0.5rem;">
+          <textarea id="replyInput" rows="2" placeholder="写下你的回复..." style="flex:1; border:1px solid #cbd5e1; border-radius:0.75rem; padding:0.5rem;"></textarea>
+          <button class="btn btn-primary" id="sendReplyBtn" style="height:fit-content;">回复</button>
+        </div>
+      `;
+      mainContent.appendChild(inputArea);
+
+      // 发送回复
+      document.getElementById('sendReplyBtn').addEventListener('click', async () => {
+        const text = document.getElementById('replyInput').value.trim();
+        if (!text) return;
+        const result = await postReply(threadId, text);
+        if (result) {
+          // 后端成功则重新加载详情
+          renderThreadDetail(threadId);
+        }
+      });
+    }
+
+    // ========== 发帖弹窗 ==========
+    // 动态填充课程选择下拉菜单
+    function populateCourseSelect() {
+      const select = document.getElementById('threadCourseSelect');
+      if (!select || select.options.length > 1) return;
+      const gradeOrder = ['大一','大二','大三','大四'];
+      gradeOrder.forEach(g => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = g;
+        allCourses.filter(c => c.semester.startsWith(g)).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          optgroup.appendChild(opt);
+        });
+        select.appendChild(optgroup);
+      });
+    }
+
+    // 根据课程ID获取课程信息 { courseId, courseName, grade }
+    function getCourseInfo(selectedCourseId) {
+      if (!selectedCourseId) return { courseId: null, courseName: '综合讨论', grade: '' };
+      const course = allCourses.find(c => c.id === selectedCourseId);
+      if (!course) return { courseId: null, courseName: '综合讨论', grade: '' };
+      return {
+        courseId: course.id,
+        courseName: course.name,
+        grade: course.semester.replace(/[上下]/g, '')
+      };
+    }
+
+    const newThreadModal = document.getElementById('newThreadModal');
+    document.getElementById('newThreadBtn').addEventListener('click', () => {
+      document.getElementById('threadTitleInput').value = '';
+      document.getElementById('threadContentInput').value = '';
+      populateCourseSelect();
+      newThreadModal.classList.add('active');
+    });
+    document.getElementById('cancelThreadBtn').addEventListener('click', () => newThreadModal.classList.remove('active'));
+    newThreadModal.addEventListener('click', (e) => { if (e.target === newThreadModal) newThreadModal.classList.remove('active'); });
+    document.getElementById('publishThreadBtn').addEventListener('click', async () => {
+      const title = document.getElementById('threadTitleInput').value.trim();
+      const content = document.getElementById('threadContentInput').value.trim();
+      if (!title) return alert('请输入标题');
+      const courseSelect = document.getElementById('threadCourseSelect');
+      const selectedCourseId = courseSelect ? courseSelect.value : '';
+      const { courseId, courseName, grade } = getCourseInfo(selectedCourseId);
+      await postNewThread(title, content, courseId, courseName, grade);
+      newThreadModal.classList.remove('active');
+      renderThreadList();
+    });
+
+    // ========== 辅助函数 ==========
+    function timeAgo(iso) {
+      const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
+      if (diff < 60) return '刚刚';
+      if (diff < 3600) return Math.floor(diff/60) + '分钟前';
+      if (diff < 86400) return Math.floor(diff/3600) + '小时前';
+      return new Date(iso).toLocaleDateString('zh-CN');
+    }
+    function escHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ========== 登录功能 ==========
+    const userArea = document.getElementById('userArea');
+    const CURRENT_USER_KEY = 'cs_platform_current_user';
+    const loginModal = document.getElementById('loginModal');
+    
+    function openLoginModal() {
+      loginModal.classList.add('active');
+      resetLoginModal();
+      initPuzzle();
+    }
+    
+    function closeLoginModal() {
+      loginModal.classList.remove('active');
+    }
+    
+    function resetLoginModal() {
+      document.getElementById('phoneInput').value = '';
+      document.getElementById('smsCodeInput').value = '';
+      document.getElementById('userInput').value = '';
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('loginSubmitBtn').disabled = true;
+      document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+      document.querySelector('.login-tab[data-tab="sms"]').classList.add('active');
+      document.getElementById('smsForm').style.display = 'block';
+      document.getElementById('passwordForm').style.display = 'none';
+    }
+    
+    // 登录标签切换
+    document.querySelectorAll('.login-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        if (tab.dataset.tab === 'sms') {
+          document.getElementById('smsForm').style.display = 'block';
+          document.getElementById('passwordForm').style.display = 'none';
+        } else {
+          document.getElementById('smsForm').style.display = 'none';
+          document.getElementById('passwordForm').style.display = 'block';
+        }
+      });
+    });
+    
+    document.getElementById('closeLoginModal').addEventListener('click', closeLoginModal);
+    loginModal.addEventListener('click', (e) => {
+      if (e.target === loginModal) closeLoginModal();
+    });
+    
+    // 验证码发送
+    let smsCountdown = 0;
+    document.getElementById('sendSmsBtn').addEventListener('click', function() {
+      const phone = document.getElementById('phoneInput').value;
+      if (!/^1\d{10}$/.test(phone)) {
+        alert('请输入正确的手机号');
+        return;
+      }
+      smsCountdown = 60;
+      this.disabled = true;
+      this.textContent = '60s';
+      const timer = setInterval(() => {
+        smsCountdown--;
+        if (smsCountdown <= 0) {
+          clearInterval(timer);
+          this.disabled = false;
+          this.textContent = '获取验证码';
+        } else {
+          this.textContent = smsCountdown + 's';
+        }
+      }, 1000);
+      alert('⚠️ 模拟环境：验证码已发送（真实环境需后端服务）');
+    });
+    
+    // 密码显示切换
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const input = document.getElementById('passwordInput');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+    
+    // ========== 拼图验证 ==========
+    let puzzleVerified = false;
+    function initPuzzle() {
+      const canvas = document.getElementById('puzzleCanvas');
+      const ctx = canvas.getContext('2d');
+      const slider = document.getElementById('puzzleSlider');
+      const box = document.getElementById('puzzleBox');
+      
+      // 尺寸适配
+      function resize() {
+        canvas.width = box.clientWidth;
+        canvas.height = box.clientHeight;
+        drawPuzzle();
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      
+      let puzzleX = 50;
+      let puzzleY = 50;
+      let targetX = canvas.width - 100;
+      let offsetX = 0;
+      puzzleVerified = false;
+      
+      function drawPuzzle() {
+        // 清空
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        // 背景网格
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        for(let i=0;i<canvas.width;i+=40) {
+          ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
+        }
+        for(let j=0;j<canvas.height;j+=40) {
+          ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(canvas.width,j); ctx.stroke();
+        }
+        // 目标位置
+        ctx.fillStyle = 'rgba(37,99,235,0.2)';
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2;
+        drawPuzzlePiece(ctx, targetX, puzzleY, true);
+        // 滑块
+        ctx.fillStyle = 'rgba(124,58,237,0.8)';
+        drawPuzzlePiece(ctx, puzzleX + offsetX, puzzleY, false);
+      }
+      
+      function drawPuzzlePiece(ctx, x, y, isHole) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 50, y);
+        ctx.lineTo(x + 50, y + 10);
+        ctx.arc(x + 60, y + 10, 10, Math.PI, 0, false);
+        ctx.lineTo(x + 70, y);
+        ctx.lineTo(x + 100, y);
+        ctx.lineTo(x + 100, y + 50);
+        ctx.lineTo(x + 90, y + 50);
+        ctx.arc(x + 90, y + 60, 10, Math.PI*1.5, Math.PI*0.5, false);
+        ctx.lineTo(x + 100, y + 70);
+        ctx.lineTo(x + 100, y + 100);
+        ctx.lineTo(x, y + 100);
+        ctx.lineTo(x, y + 70);
+        ctx.lineTo(x + 10, y + 70);
+        ctx.arc(x + 10, y + 60, 10, Math.PI*0.5, Math.PI*1.5, true);
+        ctx.lineTo(x, y + 50);
+        ctx.closePath();
+        if(isHole) {
+          ctx.stroke();
+        } else {
+          ctx.fill();
+        }
+      }
+      
+      let dragging = false;
+      let startX = 0;
+      slider.addEventListener('mousedown', (e) => {
+        dragging = true;
+        startX = e.clientX;
+      });
+      document.addEventListener('mousemove', (e) => {
+        if(!dragging) return;
+        const delta = e.clientX - startX;
+        const maxMove = document.getElementById('puzzleSliderBox').clientWidth - slider.clientWidth;
+        offsetX = Math.min(maxMove, Math.max(0, delta));
+        slider.style.left = offsetX + 'px';
+        // 同步拼图
+        puzzleX = 50;
+        puzzleX += offsetX;
+        drawPuzzle();
+      });
+      document.addEventListener('mouseup', () => {
+        if(dragging) {
+          dragging = false;
+          // 验证位置
+          if(Math.abs((puzzleX + offsetX) - targetX) < 10) {
+            puzzleVerified = true;
+            slider.style.background = '#10b981';
+            slider.textContent = '✓';
+            document.getElementById('loginSubmitBtn').disabled = false;
+          } else {
+            // 复位
+            offsetX = 0;
+            slider.style.left = '0px';
+            slider.style.background = '#2563eb';
+            slider.textContent = '→';
+            puzzleX = 50;
+            drawPuzzle();
+          }
+        }
+      });
+      drawPuzzle();
+    }
+    
+    // 登录提交
+    document.getElementById('loginSubmitBtn').addEventListener('click', function() {
+      if(!puzzleVerified) {
+        alert('请先完成拼图验证');
+        return;
+      }
+      const isSms = document.getElementById('smsForm').style.display !== 'none';
+      let username;
+      if(isSms) {
+        const phone = document.getElementById('phoneInput').value;
+        if(!phone) { alert('请输入手机号'); return; }
+        username = '用户' + phone.slice(-4);
+      } else {
+        const user = document.getElementById('userInput').value;
+        if(!user) { alert('请输入账号'); return; }
+        username = user;
+      }
+      localStorage.setItem(CURRENT_USER_KEY, username);
+      alert('登录成功！欢迎 ' + username);
+      closeLoginModal();
+      updateUserUI();
+    });
+    
+    // 快捷登录
+    document.getElementById('emailLogin').addEventListener('click', function() {
+      const user = prompt('请输入邮箱模拟登录（如 a@b.com）');
+      if(user) {
+        localStorage.setItem(CURRENT_USER_KEY, user.split('@')[0]);
+        alert('登录成功！');
+        closeLoginModal();
+        updateUserUI();
+      }
+    });
+    document.getElementById('wechatLogin').addEventListener('click', function() {
+      const name = '微信用户' + Math.floor(Math.random()*1000);
+      localStorage.setItem(CURRENT_USER_KEY, name);
+      alert('微信登录成功！欢迎 ' + name);
+      closeLoginModal();
+      updateUserUI();
+    });
+    document.getElementById('qqLogin').addEventListener('click', function() {
+      const name = 'QQ用户' + Math.floor(Math.random()*1000);
+      localStorage.setItem(CURRENT_USER_KEY, name);
+      alert('QQ登录成功！欢迎 ' + name);
+      closeLoginModal();
+      updateUserUI();
+    });
+    
+    function updateUserUI() {
+      const currentUser = localStorage.getItem(CURRENT_USER_KEY);
+      if (currentUser) {
+        const avatar = localStorage.getItem('cs_platform_avatar');
+        const avatarStyle = avatar 
+          ? `background-image: url(${avatar}); background-size: cover; background-position: center; color: transparent;` 
+          : '';
+        const initial = avatar ? '' : currentUser[0];
+        userArea.innerHTML = `
+          <span style="color:#e2e8f0;">${currentUser}</span>
+          <div class="user-avatar" id="profileAvatar" style="cursor:pointer; ${avatarStyle}">${initial}</div>
+          <button class="login-btn" id="logoutBtn">退出</button>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          localStorage.removeItem(CURRENT_USER_KEY);
+          updateUserUI();
+        });
+        document.getElementById('profileAvatar').addEventListener('click', () => {
+          window.location.href = getMajorUrl('profile.html');
+        });
+      } else {
+        userArea.innerHTML = `<button class="login-btn" id="loginBtn">登录</button>`;
+        document.getElementById('loginBtn').addEventListener('click', openLoginModal);
+      }
+    }
+    
+    // 初始化主题
+    const initialTheme = getTheme();
+    applyTheme(initialTheme);
+    updateThemeUI(initialTheme);
+
+    initMigration();
+    updateUserUI();
+
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'cs_platform_current_user') { updateUserUI(); }
+    });
+
+    updateNavLinks();
+  })();
+</script>
+<script src="js/i18n.js"></script>
+<script src="mini_pomodoro_global.js"></script>
+</body>
+</html>

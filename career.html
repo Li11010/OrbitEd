@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>职业导航 · 计算机岗位技能地图</title>
+  <style>
+    /* ========== 主题变量定义 ========== */
+    :root {
+      --bg-primary: #1a1918;
+      --bg-secondary: #232221;
+      --bg-card: rgba(250,248,245,0.03);
+      --bg-glass: rgba(250,248,245,0.06);
+      --border: rgba(250,248,245,0.08);
+      --border-hover: rgba(107,127,215,0.25);
+      --accent-primary: #6b7fd7;
+      --accent-secondary: #ff9a76;
+      --text-primary: #faf8f5;
+      --text-secondary: #9b9590;
+      --text-muted: #5f5955;
+      --shadow-soft: 0 8px 30px rgba(0,0,0,0.2);
+      --shadow-medium: 0 15px 45px rgba(0,0,0,0.25);
+      --radius-card: 2rem;
+      --radius-button: 999px;
+      --radius-input: 1rem;
+    }
+
+    /* 主题2：明亮浅色 */
+    html[data-theme="light"]:root {
+      --bg-primary: #f8f7f4;
+      --bg-secondary: #eae7e1;
+      --bg-card: rgba(255,255,255,0.9);
+      --bg-glass: rgba(255,255,255,0.95);
+      --border: rgba(16,24,40,0.1);
+      --border-hover: rgba(107,127,215,0.35);
+      --accent-primary: #5b6fd6;
+      --accent-secondary: #f59e0b;
+      --text-primary: #101828;
+      --text-secondary: #475569;
+      --text-muted: #98a2b3;
+      --shadow-soft: 0 4px 20px rgba(16,24,40,0.08);
+      --shadow-medium: 0 8px 32px rgba(16,24,40,0.12);
+    }
+
+    /* 主题3：深邃极客 */
+    html[data-theme="dark"]:root {
+      --bg-primary: #0d0d0f;
+      --bg-secondary: #15161b;
+      --bg-card: rgba(20,24,36,0.9);
+      --bg-glass: rgba(15,23,42,0.95);
+      --border: rgba(148,163,184,0.12);
+      --border-hover: rgba(89,165,255,0.4);
+      --accent-primary: #60a5fa;
+      --accent-secondary: #f43f5e;
+      --text-primary: #e5e7eb;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --shadow-soft: 0 12px 40px rgba(0,0,0,0.4);
+      --shadow-medium: 0 20px 64px rgba(0,0,0,0.5);
+    }
+
+    /* ========== 全局样式 ========== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-size: 14px; }
+    body {
+      font-family: system-ui, 'PingFang SC', sans-serif;
+      background: var(--bg-primary);
+      display: flex; justify-content: center; align-items: center;
+    }
+    .container {
+      width: 100%; height: 100vh;
+      background: var(--bg-primary);
+      display: flex; flex-direction: column;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .navbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 4rem;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0; flex-wrap: wrap; z-index: 9990;
+    }
+    .logo {
+      font-size: 1.4rem; font-weight: 700; color: var(--text-primary);
+      display: flex; align-items: center; gap: 0.5rem;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .logo:hover { transform: scale(1.02); }
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-button);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a, .nav-links button {
+      text-decoration: none; color: var(--text-secondary); font-weight: 500;
+      font-size: 0.9rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: none; border: none; cursor: pointer;
+      font-family: inherit;
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--radius-button);
+    }
+    .nav-links a:hover, .nav-links button:hover { 
+      color: var(--accent-primary); 
+      background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+    }
+    .nav-links a.active { 
+      color: var(--accent-primary); 
+      background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    }
+    .major-selector {
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card)); 
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, var(--border));
+      color: var(--accent-primary); 
+      padding: 0.5rem 1.2rem; 
+      border-radius: var(--radius-button);
+      font-weight: 500; cursor: pointer; font-size: 0.9rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .major-selector:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    }
+    .user-area { display: flex; align-items: center; gap: 1rem; }
+    
+    /* 主题切换按钮样式 */
+    .theme-switcher {
+      position: relative;
+    }
+    .theme-btn {
+      width: 38px; height: 38px;
+      border-radius: var(--radius-button);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-btn:hover {
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+      border-color: var(--accent-primary);
+      transform: rotate(15deg);
+    }
+    .theme-dropdown {
+      position: absolute;
+      top: 50px; right: 0;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 0.5rem;
+      min-width: 200px;
+      box-shadow: var(--shadow-medium);
+      display: none;
+      z-index: 99999;
+      animation: slideDown 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-dropdown.active { display: block; }
+    .theme-option {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.8rem 1rem;
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-option:hover {
+      background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-card));
+    }
+    .theme-option.active {
+      background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-card));
+      border: 1px solid var(--accent-primary);
+    }
+    .theme-icon { font-size: 1.2rem; }
+    .theme-label { 
+      color: var(--text-primary); 
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    /* 语言切换按钮样式 */
+    .lang-switcher {
+      position: relative;
+    }
+    .lang-btn {
+      width: 38px; height: 38px;
+      border-radius: var(--radius-button);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-btn:hover {
+      background: color-mix(in srgb, var(--accent-secondary) 15%, var(--bg-card));
+      border-color: var(--accent-secondary);
+      transform: scale(1.05);
+    }
+    .lang-dropdown {
+      position: absolute;
+      top: 50px; right: 0;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 0.5rem;
+      min-width: 200px;
+      box-shadow: var(--shadow-medium);
+      display: none;
+      z-index: 99999;
+      animation: slideDown 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-dropdown.active { display: block; }
+    .lang-option {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.8rem 1rem;
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-option:hover {
+      background: color-mix(in srgb, var(--accent-secondary) 10%, var(--bg-card));
+    }
+    .lang-option.active {
+      background: color-mix(in srgb, var(--accent-secondary) 18%, var(--bg-card));
+      border: 1px solid var(--accent-secondary);
+    }
+    .lang-icon { font-size: 1.2rem; }
+    .lang-label { 
+      color: var(--text-primary); 
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    
+    .login-btn {
+      background: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-card)); 
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--border));
+      color: var(--accent-primary); 
+      padding: 0.5rem 1.3rem; 
+      border-radius: var(--radius-button);
+      font-weight: 500; cursor: pointer; font-size: 0.9rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .login-btn:hover {
+      background: var(--accent-primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+    .user-avatar {
+      width: 2.4rem; height: 2.4rem; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+    }
+    .user-avatar:hover { transform: scale(1.1); }
+    .main-content {
+      flex: 1; overflow-y: auto; padding: 1.5rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+      background: var(--bg-primary);
+    }
+    /* ========== 职业列表网格布局 ========== */
+    .career-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+    }
+    .career-card {
+      background: var(--bg-card); 
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card); 
+      padding: 1.6rem 1.6rem 1.4rem;
+      box-shadow: var(--shadow-soft); 
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); 
+      border-left: 5px solid var(--accent-primary);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .career-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, 
+        color-mix(in srgb, var(--accent-primary) 6%, transparent) 0%, 
+        transparent 50%);
+      opacity: 0; transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+    .career-card:hover::before { opacity: 1; }
+    .career-card::after {
+      content: ''; position: absolute; top: -20px; right: -20px;
+      width: 100px; height: 100px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 10%, transparent), transparent 70%);
+      border-radius: 50%;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+    .career-card:hover { 
+      transform: translateY(-8px); 
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      border-left-color: var(--accent-secondary);
+      border-color: var(--border-hover);
+    }
+    .career-card:hover::after {
+      width: 180px; height: 180px;
+      top: -30px; right: -30px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent-secondary) 15%, transparent), transparent 70%);
+    }
+    .career-card:active {
+      transform: translateY(-2px); 
+      transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .career-icon { font-size: 2.8rem; margin-bottom: 0.6rem; position: relative; z-index: 1; transition: transform 0.3s ease; }
+    .career-card:hover .career-icon { transform: scale(1.1); }
+    .career-title { font-weight: 700; font-size: 1.15rem; color: var(--text-primary); margin-bottom: 0.35rem; position: relative; z-index: 1; }
+    .career-desc { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: auto; line-height: 1.5; position: relative; z-index: 1; }
+    .career-meta { display: flex; gap: 0.5rem; font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap; position: relative; z-index: 1; margin-top: 0.9rem; }
+    .career-meta .salary-tag { 
+      background: color-mix(in srgb, var(--accent-secondary) 15%, var(--bg-card)); 
+      padding: 0.35rem 0.75rem; 
+      border-radius: var(--radius-button);
+      border: 1px solid color-mix(in srgb, var(--accent-secondary) 25%, var(--border));
+      color: var(--accent-secondary);
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+    .career-card:hover .salary-tag {
+      background: color-mix(in srgb, var(--accent-secondary) 22%, var(--bg-card));
+      border-color: color-mix(in srgb, var(--accent-secondary) 40%, var(--border));
+    }
+    .career-meta .demand-tag { 
+      background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card)); 
+      padding: 0.35rem 0.75rem; 
+      border-radius: var(--radius-button);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 20%, var(--border));
+      color: var(--accent-primary);
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+    .career-card:hover .demand-tag {
+      background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-card));
+    }
+
+    .career-bookmark {
+      position: absolute; top: 0.8rem; right: 0.8rem;
+      width: 2.2rem; height: 2.2rem; border-radius: 50%;
+      background: var(--bg-glass); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1rem; z-index: 3;
+      transition: all 0.3s; opacity: 0;
+    }
+    .career-card:hover .career-bookmark { opacity: 1; }
+    .career-bookmark:hover { transform: scale(1.15); background: color-mix(in srgb, var(--accent-secondary) 20%, var(--bg-glass)); border-color: var(--accent-secondary); }
+    .career-bookmark.saved { opacity: 1; color: var(--accent-secondary); border-color: var(--accent-secondary); background: color-mix(in srgb, var(--accent-secondary) 15%, var(--bg-glass)); }
+
+    .career-toolbar {
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+      padding: 0 2rem 1rem; flex-wrap: wrap;
+    }
+    .career-toolbar .tool-btn {
+      padding: 0.45rem 1rem; border-radius: var(--radius-button);
+      border: 1px solid var(--border);
+      background: var(--bg-glass); color: var(--text-secondary);
+      cursor: pointer; font-size: 0.8rem; transition: all 0.25s;
+      display: flex; align-items: center; gap: 0.35rem;
+    }
+    .career-toolbar .tool-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+    .career-toolbar .tool-btn.active { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+
+    .salary-chart-section { padding: 0 2rem 2rem; display: none; }
+    .salary-chart-section.active { display: block; }
+    .salary-chart-wrap { max-width: 900px; margin: 0 auto; }
+    .salary-bar-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; padding: 0.4rem 0.6rem; border-radius: 0.6rem; cursor: pointer; transition: all 0.2s; }
+    .salary-bar-row:hover { background: var(--bg-glass); }
+    .salary-bar-label { width: 6rem; font-size: 0.75rem; color: var(--text-secondary); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+    .salary-bar-track { flex: 1; height: 1.2rem; background: var(--bg-glass); border-radius: 0.6rem; overflow: hidden; position: relative; }
+    .salary-bar-fill { height: 100%; border-radius: 0.6rem; transition: width 1s ease-out; position: relative; }
+    .salary-bar-fill.low { background: linear-gradient(90deg, #6b7fd7, #8b9fe8); }
+    .salary-bar-fill.mid { background: linear-gradient(90deg, #8b9fe8, #f59e0b); }
+    .salary-bar-fill.high { background: linear-gradient(90deg, #f59e0b, #ff9a76); }
+    .salary-bar-value { font-size: 0.72rem; color: var(--text-muted); min-width: 5rem; white-space: nowrap; flex-shrink: 0; }
+
+    .fav-section { padding: 0 2rem 1rem; display: none; }
+    .fav-section.active { display: block; }
+    .fav-section .section-title { text-align: center; margin-bottom: 1rem; }
+    .fav-empty { text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; }
+
+    /* ========== 职业详情页布局 ========== */
+    .detail-view-header {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.5rem; padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.5rem 1.1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-button);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: inherit;
+    }
+    .back-btn:hover {
+      background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card));
+      border-color: var(--accent-primary);
+      transform: translateX(-4px);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    }
+    .back-btn:active {
+      transform: translateX(-1px);
+      transition: all 0.1s ease;
+    }
+    .detail-hero {
+      flex: 1; display: flex; align-items: center; gap: 0.8rem;
+    }
+    .detail-hero-icon { 
+      font-size: 2.8rem; 
+      transition: transform 0.3s ease;
+    }
+    .detail-hero-info h2 { font-size: 1.35rem; font-weight: 700; color: var(--text-primary); margin: 0; }
+    .detail-hero-info p { font-size: 0.85rem; color: var(--text-secondary); margin: 0.25rem 0 0; }
+
+    .detail-layout {
+      display: flex; gap: 1.8rem; min-height: 60vh;
+    }
+    .detail-sidebar {
+      width: 210px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 0.25rem;
+      padding-right: 1.2rem;
+      border-right: 1px solid var(--border);
+      position: sticky; top: 1rem; align-self: flex-start;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.9rem;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: inherit;
+      background: none; border: 1px solid transparent;
+      text-align: left; width: 100%;
+      position: relative;
+    }
+    .sidebar-item:hover {
+      background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-card));
+      color: var(--text-primary);
+      border-color: color-mix(in srgb, var(--accent-primary) 20%, var(--border));
+      transform: translateX(3px);
+    }
+    .sidebar-item.active {
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+      color: var(--accent-primary);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--border));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 8%, transparent);
+    }
+    .sidebar-item.active::before {
+      content: ''; position: absolute; left: -1.4rem; top: 50%; transform: translateY(-50%);
+      width: 4px; height: 60%; border-radius: 2px;
+      background: linear-gradient(to bottom, var(--accent-secondary), var(--accent-primary));
+    }
+    .sidebar-icon { font-size: 1.15rem; transition: transform 0.25s ease; }
+    .sidebar-item:hover .sidebar-icon { transform: scale(1.15); }
+
+    .detail-content {
+      flex: 1; min-width: 0;
+    }
+    .detail-section { animation: fadeSlideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    .detail-section h3 {
+      font-size: 1.15rem; font-weight: 700; color: var(--text-primary);
+      margin-bottom: 1.1rem; padding-bottom: 0.6rem;
+      border-bottom: 2px solid color-mix(in srgb, var(--accent-primary) 20%, var(--border));
+    }
+
+    /* ========== 技能树可视化 ========== */
+    .skill-tree-node { position: relative; padding-left: 2rem; margin-bottom: 0.3rem; }
+    .skill-tree-node::before {
+      content: ''; position: absolute; left: 0.7rem; top: 1.7rem; bottom: -0.3rem;
+      width: 1px; background: linear-gradient(to bottom, 
+        color-mix(in srgb, var(--accent-primary) 50%, transparent),
+        color-mix(in srgb, var(--text-muted) 30%, transparent));
+      border-radius: 1px;
+    }
+    .skill-tree-node:last-child::before { display: none; }
+    .skill-tree-node::after {
+      content: ''; position: absolute; left: 0.7rem; top: 0.85rem;
+      width: 1.2rem; height: 1px; 
+      background: color-mix(in srgb, var(--accent-primary) 40%, transparent);
+      border-radius: 1px;
+    }
+    .skill-node-box {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.7rem;
+      background: var(--bg-card); border: 1px solid var(--border);
+      cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 0.88rem; position: relative; z-index: 1;
+      color: var(--text-primary);
+    }
+    .skill-node-box:hover { 
+      border-color: var(--accent-primary); 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    }
+    .node-toggle {
+      position: absolute; left: -1.6rem; top: 0.35rem;
+      width: 1.3rem; height: 1.3rem; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 50%; color: var(--text-secondary); font-size: 0.6rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2;
+    }
+    .node-toggle:hover { background: var(--accent-primary); color: white; border-color: var(--accent-primary); transform: scale(1.1); }
+    .node-toggle.collapsed { transform: rotate(-90deg); }
+    .node-children { 
+      margin-top: 0.3rem; 
+      overflow: hidden;
+      max-height: 2000px;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin-top 0.3s ease;
+      opacity: 1;
+    }
+    .node-children.collapsed { 
+      max-height: 0; 
+      opacity: 0; 
+      margin-top: 0;
+      pointer-events: none;
+    }
+    .node-importance { font-size: 0.65rem; margin-left: 0.3rem; color: var(--accent-secondary); }
+    .node-type-core .skill-node-box { background: color-mix(in srgb, #3b82f6 12%, var(--bg-card)); border-color: color-mix(in srgb, #3b82f6 25%, var(--border)); }
+    .node-type-recommended .skill-node-box { background: color-mix(in srgb, #10b981 12%, var(--bg-card)); border-color: color-mix(in srgb, #10b981 25%, var(--border)); }
+    .node-type-optional .skill-node-box { background: color-mix(in srgb, var(--text-muted) 10%, var(--bg-card)); }
+    .node-type-badge { font-size: 0.62rem; padding: 0.12rem 0.38rem; border-radius: 0.3rem; color: white; font-weight: 600; }
+    .node-type-core .node-type-badge { background: #3b82f6; }
+    .node-type-recommended .node-type-badge { background: #10b981; }
+    .node-type-optional .node-type-badge { background: var(--text-muted); }
+
+    /* ========== 学习路径时间线 ========== */
+    .timeline { position: relative; padding-left: 1.5rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.55rem; top: 0; bottom: 0;
+      width: 2px; 
+      background: linear-gradient(to bottom, 
+        var(--accent-secondary), 
+        color-mix(in srgb, var(--accent-secondary) 50%, var(--accent-primary)),
+        var(--accent-primary));
+      border-radius: 1px;
+    }
+    .timeline-step {
+      position: relative; padding: 1rem 1rem 1rem 2.2rem; margin-bottom: 0.9rem;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .timeline-step:hover { 
+      border-color: var(--accent-secondary); 
+      transform: translateX(4px);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--accent-secondary) 10%, transparent);
+    }
+    .timeline-step::before {
+      content: ''; position: absolute; left: -1.95rem; top: 1.3rem;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent-secondary); 
+      border: 2px solid var(--bg-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-secondary) 30%, transparent);
+      transition: all 0.3s ease;
+      animation: pulseDot 3s ease-in-out infinite;
+    }
+    .timeline-step.completed::before { 
+      background: #10b981; 
+      box-shadow: 0 0 0 3px color-mix(in srgb, #10b981 30%, transparent);
+      animation: none;
+    }
+    .timeline-step.completed { 
+      opacity: 0.85; 
+      border-left: 3px solid #10b981;
+    }
+    .timeline-step.completed::after {
+      content: '✓'; position: absolute; left: -1.95rem; top: 1.3rem;
+      width: 12px; height: 12px; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 0.55rem; font-weight: 700; z-index: 2;
+      pointer-events: none;
+    }
+    .timeline-step-num {
+      position: absolute; left: 0.5rem; top: 0.85rem;
+      font-size: 0.7rem; font-weight: 700; color: var(--accent-secondary);
+      opacity: 0.7;
+    }
+    .timeline-step h4 { font-size: 0.95rem; color: var(--text-primary); margin: 0 0 0.25rem; }
+    .timeline-step p { font-size: 0.82rem; color: var(--text-secondary); margin: 0; line-height: 1.5; }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-secondary) 30%, transparent); }
+      50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-secondary) 10%, transparent); }
+    }
+
+    /* ========== 招聘要求卡片 ========== */
+    .requirements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem; }
+    .requirement-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 1.1rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-left: 3px solid #f59e0b;
+      position: relative;
+    }
+    .requirement-card:hover { 
+      border-color: #f59e0b; 
+      transform: translateY(-3px); 
+      box-shadow: 0 6px 20px color-mix(in srgb, #f59e0b 12%, transparent);
+    }
+    .requirement-card .req-company { font-weight: 700; color: var(--text-primary); font-size: 0.95rem; }
+    .requirement-card .req-position { font-size: 0.82rem; color: var(--text-secondary); margin: 0.25rem 0 0.55rem; }
+    .requirement-card .req-salary { 
+      display: inline-block; background: color-mix(in srgb, #f59e0b 20%, var(--bg-card));
+      color: #f59e0b; padding: 0.25rem 0.6rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600; margin-bottom: 0.55rem;
+      border: 1px solid color-mix(in srgb, #f59e0b 30%, var(--border));
+    }
+    .req-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .req-tag { 
+      background: var(--bg-primary); border: 1px solid var(--border); 
+      padding: 0.2rem 0.5rem; border-radius: 999px; font-size: 0.7rem; color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+    .requirement-card:hover .req-tag { 
+      border-color: color-mix(in srgb, var(--accent-primary) 30%, var(--border));
+      color: var(--text-primary);
+    }
+
+    /* ========== 面试题卡片 ========== */
+    .interview-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1rem; overflow: hidden; margin-bottom: 0.55rem;
+      transition: all 0.25s ease;
+    }
+    .interview-item:hover { 
+      border-color: #8b5cf6; 
+      box-shadow: 0 4px 16px color-mix(in srgb, #8b5cf6 10%, transparent);
+    }
+    .interview-question {
+      padding: 0.8rem 1rem; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background 0.25s ease;
+      user-select: none;
+    }
+    .interview-question:hover { background: color-mix(in srgb, #8b5cf6 8%, var(--bg-card)); }
+    .interview-question:active { background: color-mix(in srgb, #8b5cf6 15%, var(--bg-card)); }
+    .interview-q-text { font-weight: 500; color: var(--text-primary); font-size: 0.85rem; }
+    .interview-arrow { 
+      color: #8b5cf6; font-size: 0.75rem; flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .interview-answer {
+      padding: 0 1rem;
+      background: var(--bg-primary);
+      border-top: 0 solid var(--border);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease, border-top-width 0.3s ease;
+    }
+    .interview-answer:not(.collapsed) {
+      padding: 0.8rem 1rem;
+      max-height: 800px;
+      border-top-width: 1px;
+    }
+    .interview-a-text { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; }
+    .interview-category {
+      font-size: 0.7rem; padding: 0.12rem 0.45rem; border-radius: 999px;
+      background: color-mix(in srgb, #8b5cf6 18%, var(--bg-card));
+      color: #8b5cf6; margin-right: 0.5rem;
+      font-weight: 500;
+    }
+    .interview-link {
+      display: inline-flex; align-items: center; gap: 0.2rem;
+      margin-top: 0.5rem;
+      color: var(--accent-primary); font-size: 0.78rem;
+      text-decoration: none; transition: all 0.25s ease;
+      padding: 0.2rem 0.4rem; border-radius: 0.4rem;
+    }
+    .interview-link:hover { 
+      background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card)); 
+      text-decoration: underline;
+    }
+
+    /* ========== 熟练度标签 ========== */
+    .proficiency-badge {
+      font-size: 0.6rem; padding: 0.1rem 0.4rem; border-radius: 999px;
+      margin-left: 0.4rem; font-weight: 600; letter-spacing: 0.02em;
+      transition: all 0.25s ease;
+    }
+    .proficiency-badge.prof-advanced  { background: color-mix(in srgb, #8b5cf6 22%, var(--bg-card)); color: #8b5cf6; border: 1px solid color-mix(in srgb, #8b5cf6 30%, var(--border)); }
+    .proficiency-badge.prof-intermediate { background: color-mix(in srgb, #f59e0b 22%, var(--bg-card)); color: #f59e0b; border: 1px solid color-mix(in srgb, #f59e0b 30%, var(--border)); }
+    .proficiency-badge.prof-beginner { background: color-mix(in srgb, #3b82f6 22%, var(--bg-card)); color: #3b82f6; border: 1px solid color-mix(in srgb, #3b82f6 30%, var(--border)); }
+
+    /* ========== 学习路径状态标签 ========== */
+    .step-status {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      padding: 0.2rem 0.6rem; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 600;
+      margin-top: 0.4rem;
+    }
+    .step-status.status-done { background: color-mix(in srgb, #10b981 18%, var(--bg-card)); color: #10b981; border: 1px solid color-mix(in srgb, #10b981 25%, var(--border)); }
+    .step-status.status-in_progress { background: color-mix(in srgb, #f59e0b 18%, var(--bg-card)); color: #f59e0b; border: 1px solid color-mix(in srgb, #f59e0b 25%, var(--border)); }
+    .step-status.status-todo { background: color-mix(in srgb, var(--text-muted) 18%, var(--bg-card)); color: var(--text-muted); border: 1px solid color-mix(in srgb, var(--text-muted) 25%, var(--border)); }
+    .step-status-btn {
+      cursor: pointer; user-select: none; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .step-status-btn:hover { transform: scale(1.06); filter: brightness(1.15); }
+    .step-status-btn:active { transform: scale(0.96); }
+
+    /* ========== 招聘要求分类筛选 ========== */
+    .req-category-filters {
+      display: flex; gap: 0.5rem; margin-bottom: 1.1rem; flex-wrap: wrap;
+    }
+    .req-category-btn {
+      padding: 0.4rem 1rem; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 500; cursor: pointer; user-select: none;
+      background: var(--bg-card); color: var(--text-secondary);
+      border: 1px solid var(--border);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .req-category-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); transform: translateY(-1px); }
+    .req-category-btn.active {
+      background: var(--accent-primary); color: white;
+      border-color: var(--accent-primary);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+    }
+    .req-category-count {
+      font-size: 0.65rem; opacity: 0.8; margin-left: 0.2rem;
+    }
+
+    /* ========== 高亮招聘卡片 ========== */
+    .requirement-card.highlight {
+      border-left: 3px solid #f59e0b;
+      background: color-mix(in srgb, #f59e0b 5%, var(--bg-card));
+      box-shadow: 0 2px 8px color-mix(in srgb, #f59e0b 12%, transparent);
+    }
+    .requirement-card.highlight .req-company::after {
+      content: '🔥 热门';
+      font-size: 0.6rem; margin-left: 0.45rem;
+      padding: 0.12rem 0.4rem; border-radius: 999px;
+      background: color-mix(in srgb, #f59e0b 22%, var(--bg-card));
+      color: #f59e0b; vertical-align: middle;
+      border: 1px solid color-mix(in srgb, #f59e0b 30%, var(--border));
+    }
+    .requirement-card.category-soft { border-left-color: #3b82f6; }
+    .requirement-card.category-soft:hover { border-color: #3b82f6; box-shadow: 0 6px 20px color-mix(in srgb, #3b82f6 12%, transparent); }
+    .requirement-card.category-soft.highlight { 
+      border-left: 3px solid #3b82f6; 
+      box-shadow: 0 2px 8px color-mix(in srgb, #3b82f6 12%, transparent); 
+      background: color-mix(in srgb, #3b82f6 5%, var(--bg-card)); 
+    }
+    .requirement-card.category-soft.highlight .req-company::after {
+      content: '💡 推荐'; background: color-mix(in srgb, #3b82f6 22%, var(--bg-card)); color: #3b82f6;
+      border: 1px solid color-mix(in srgb, #3b82f6 30%, var(--border));
+    }
+    .requirement-card.category-bonus { border-left-color: #10b981; }
+    .requirement-card.category-bonus:hover { border-color: #10b981; box-shadow: 0 6px 20px color-mix(in srgb, #10b981 12%, transparent); }
+    .requirement-card.category-bonus.highlight { 
+      border-left: 3px solid #10b981; 
+      box-shadow: 0 2px 8px color-mix(in srgb, #10b981 12%, transparent); 
+      background: color-mix(in srgb, #10b981 5%, var(--bg-card)); 
+    }
+    .requirement-card.category-bonus.highlight .req-company::after {
+      content: '⭐ 加分'; background: color-mix(in srgb, #10b981 22%, var(--bg-card)); color: #10b981;
+      border: 1px solid color-mix(in srgb, #10b981 30%, var(--border));
+    }
+
+    .req-card-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+    }
+    .req-card-desc {
+      font-size: 0.75rem; color: var(--text-muted);
+      margin-top: 0.55rem; line-height: 1.45; padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ========== 面试题难度筛选 ========== */
+    .interview-filters {
+      display: flex; gap: 0.5rem; margin-bottom: 1.1rem; flex-wrap: wrap;
+    }
+    .interview-filter-btn {
+      padding: 0.35rem 0.9rem; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 500; cursor: pointer; user-select: none;
+      background: var(--bg-card); color: var(--text-secondary);
+      border: 1px solid var(--border);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .interview-filter-btn:hover { border-color: #8b5cf6; color: var(--text-primary); transform: translateY(-1px); }
+    .interview-filter-btn.active { 
+      background: #8b5cf6; color: white; border-color: #8b5cf6;
+      box-shadow: 0 4px 12px color-mix(in srgb, #8b5cf6 25%, transparent);
+    }
+    .difficulty-badge {
+      font-size: 0.62rem; padding: 0.1rem 0.45rem; border-radius: 999px;
+      font-weight: 600; margin-left: 0.45rem; vertical-align: middle;
+      border: 1px solid transparent;
+    }
+    .difficulty-badge.diff-easy   { background: color-mix(in srgb, #10b981 18%, var(--bg-card)); color: #10b981; border-color: color-mix(in srgb, #10b981 25%, var(--border)); }
+    .difficulty-badge.diff-medium { background: color-mix(in srgb, #f59e0b 18%, var(--bg-card)); color: #f59e0b; border-color: color-mix(in srgb, #f59e0b 25%, var(--border)); }
+    .difficulty-badge.diff-hard   { background: color-mix(in srgb, #ef4444 18%, var(--bg-card)); color: #ef4444; border-color: color-mix(in srgb, #ef4444 25%, var(--border)); }
+
+    /* ========== 空状态 ========== */
+    .empty-state {
+      padding: 3rem 2rem; text-align: center;
+    }
+    .empty-state-icon { font-size: 3.5rem; margin-bottom: 0.8rem; opacity: 0.45; }
+    .empty-state-text { color: var(--text-muted); font-size: 0.9rem; }
+
+    .footer-note {
+      margin-top: auto; text-align: center; padding: 1rem;
+      color: var(--text-muted); font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 弹窗 */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(12px);
+      z-index: 99998; display: none; justify-content: center; align-items: center;
+      animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal-overlay.active { display: flex; }
+
+    
+    .modal {
+      background: var(--bg-glass); 
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border); 
+      border-radius: var(--radius-card);
+      padding: 2.2rem; 
+      width: 90%; 
+      max-width: 440px;
+      box-shadow: var(--shadow-medium); 
+      position: relative; 
+      color: var(--text-primary);
+      animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal h2 {
+      font-size: 1.35rem;
+      margin-bottom: 1.5rem;
+    }
+    .modal .close-btn {
+      position: absolute; 
+      top: 1rem; 
+      right: 1.3rem; 
+      background: none;
+      border: none; 
+      color: var(--text-secondary); 
+      font-size: 1.5rem; 
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal .close-btn:hover { 
+      color: var(--accent-primary);
+      transform: rotate(90deg);
+    }
+    .modal .major-option {
+      background: var(--bg-card); 
+      border: 1px solid var(--border);
+      border-radius: 1.2rem; 
+      padding: 0.9rem 1.1rem; 
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: var(--text-primary);
+    }
+    .modal .major-option:hover { 
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card)); 
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+    .modal .major-option.selected { 
+      border-color: var(--accent-primary); 
+      background: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-card));
+    }
+
+    .login-tab {
+      cursor: pointer; 
+      padding-bottom: 0.5rem; 
+      border-bottom: 2px solid transparent; 
+      color: var(--text-secondary); 
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+      font-weight: 500;
+    }
+    .login-tab:hover {
+      color: var(--text-primary);
+    }
+    .login-tab.active {
+      color: var(--accent-primary) !important;
+      border-bottom-color: var(--accent-primary) !important;
+    }
+
+    /* ========== 动画关键帧 ========== */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ========== 响应式媒体查询 ========== */
+    /* 大屏: 4列 → 3列 */
+    @media (max-width: 1400px) {
+      .career-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* 平板横屏: 3列 → 2列 */
+    @media (max-width: 1024px) {
+      .career-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+      .career-card { padding: 1.4rem 1.4rem 1.2rem; }
+      .career-icon { font-size: 2.4rem; }
+      .detail-layout { gap: 1.2rem; }
+      .detail-sidebar { width: 180px; padding-right: 0.8rem; }
+      .detail-hero-icon { font-size: 2.4rem; }
+    }
+
+    /* 平板竖屏 */
+    @media (max-width: 768px) {
+      .navbar { padding: 0 1rem; height: auto; padding-top: 0.7rem; padding-bottom: 0.7rem; }
+      .nav-links { gap: 0.5rem; font-size: 0.8rem; }
+      .main-content { padding: 1rem; }
+      .career-grid { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+      .career-card { padding: 1.2rem 1.2rem 1rem; border-radius: 1.5rem; }
+      .career-icon { font-size: 2.2rem; margin-bottom: 0.5rem; }
+      .career-title { font-size: 1rem; }
+      .career-desc { font-size: 0.78rem; }
+
+      .detail-layout { flex-direction: column; gap: 1rem; }
+      .detail-sidebar { 
+        width: 100%; flex-direction: row; overflow-x: auto; 
+        gap: 0.4rem; padding-right: 0; padding-bottom: 0.6rem; 
+        border-right: none; border-bottom: 1px solid var(--border);
+        position: static;
+      }
+      .sidebar-item { white-space: nowrap; flex-shrink: 0; padding: 0.6rem 0.85rem; font-size: 0.8rem; }
+      .sidebar-item.active::before { display: none; }
+      .sidebar-item.active::after {
+        content: ''; position: absolute; bottom: -0.6rem; left: 50%; transform: translateX(-50%);
+        width: 60%; height: 3px; border-radius: 2px;
+        background: linear-gradient(to right, var(--accent-secondary), var(--accent-primary));
+      }
+      .detail-view-header { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+      .detail-hero-icon { font-size: 2.2rem; }
+      .detail-hero-info h2 { font-size: 1.15rem; }
+      .detail-content { padding: 0; }
+
+      .requirements-grid { grid-template-columns: 1fr; }
+      .skill-tree-node { padding-left: 1.5rem; }
+      .skill-tree-node::before { left: 0.5rem; }
+      .skill-tree-node::after { left: 0.5rem; width: 0.8rem; }
+      .node-toggle { left: -1.2rem; width: 1.1rem; height: 1.1rem; font-size: 0.5rem; }
+      .timeline-step { padding: 0.8rem 0.8rem 0.8rem 1.8rem; }
+    }
+
+    /* 手机端: 单列 */
+    @media (max-width: 480px) {
+      .container { border-radius: 0; }
+      .navbar { padding: 0 0.6rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      .logo { font-size: 1.15rem; }
+      .logo-icon { width: 30px; height: 30px; font-size: 0.9rem; }
+      .nav-links { gap: 0.3rem; }
+      .nav-links a, .nav-links button { font-size: 0.72rem; padding: 0.25rem 0.4rem; }
+      .major-selector { font-size: 0.72rem; padding: 0.4rem 0.7rem; }
+      .main-content { padding: 0.8rem; }
+      .career-grid { grid-template-columns: 1fr; gap: 0.8rem; }
+      .career-card { padding: 1.2rem 1.2rem 1rem; }
+      .career-card::after { width: 60px; height: 60px; top: -10px; right: -10px; }
+      .career-card:hover::after { width: 140px; height: 140px; }
+
+      .detail-layout { flex-direction: column; }
+      .detail-sidebar { 
+        flex-direction: row; overflow-x: auto; 
+        padding-bottom: 0.5rem; gap: 0.3rem;
+        -ms-overflow-style: none; scrollbar-width: none;
+      }
+      .detail-sidebar::-webkit-scrollbar { display: none; }
+      .sidebar-item { padding: 0.5rem 0.7rem; font-size: 0.78rem; }
+      .back-btn { font-size: 0.78rem; padding: 0.4rem 0.8rem; }
+
+      .requirements-grid { grid-template-columns: 1fr; }
+      .requirement-card { padding: 0.9rem; }
+      .interview-question { padding: 0.7rem 0.8rem; }
+      .interview-answer:not(.collapsed) { padding: 0.7rem 0.8rem; }
+      .req-category-filters, .interview-filters { gap: 0.3rem; }
+      .req-category-btn, .interview-filter-btn { font-size: 0.72rem; padding: 0.3rem 0.7rem; }
+
+      .timeline { padding-left: 1rem; }
+      .timeline::before { left: 0.35rem; }
+      .timeline-step { padding: 0.7rem 0.7rem 0.7rem 1.5rem; margin-bottom: 0.7rem; }
+      .timeline-step::before { left: -1.6rem; top: 1.1rem; width: 10px; height: 10px; }
+      .timeline-step.completed::after { left: -1.6rem; top: 1.1rem; width: 10px; height: 10px; font-size: 0.5rem; }
+      .timeline-step h4 { font-size: 0.85rem; }
+      .timeline-step p { font-size: 0.75rem; }
+
+      .skill-node-box { font-size: 0.8rem; padding: 0.3rem 0.6rem; }
+      .skill-tree-node { padding-left: 1.3rem; }
+      .skill-tree-node::before { left: 0.4rem; top: 1.5rem; }
+      .skill-tree-node::after { left: 0.4rem; width: 0.7rem; }
+      .node-toggle { left: -1rem; width: 1rem; height: 1rem; font-size: 0.5rem; top: 0.3rem; }
+    }
+
+    /* 减少动画偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="navbar">
+      <a href="home.html" class="logo" id="logoLink">
+        <div class="logo-icon">🎓</div>
+        学途导航
+      </a>
+      <div class="nav-links">
+        <a href="home.html" id="navHome" data-i18n="nav_home">首页</a>
+        <button class="major-selector" id="majorSelectorBtn" data-i18n="major_selector">💻 专业 ▾</button>
+        <a href="index.html" id="navCourses" data-i18n="nav_courses">课程</a>
+        <a href="career.html" class="active" id="navCareer" data-i18n="nav_career">职业</a>
+        <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss">讨论区</a>
+        <a href="chat.html" id="navChat" data-i18n="nav_chat">聊天室</a>
+        <a href="profile.html" id="navProfile" data-i18n="nav_profile">个人中心</a>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn" id="langBtn">🌐</button>
+        <div class="lang-dropdown" id="langDropdown">
+          <div class="lang-option active" data-lang="zh">
+            <span class="lang-icon">🇨🇳</span>
+            <span class="lang-label" data-i18n="lang_zh">中文</span>
+          </div>
+          <div class="lang-option" data-lang="en">
+            <span class="lang-icon">🇺🇸</span>
+            <span class="lang-label" data-i18n="lang_en">English</span>
+          </div>
+        </div>
+      </div>
+      <div class="theme-switcher">
+        <button class="theme-btn" id="themeBtn">🎨</button>
+        <div class="theme-dropdown" id="themeDropdown">
+          <div class="theme-option active" data-theme="warm-dark">
+            <span class="theme-icon">🌙</span>
+            <span class="theme-label" data-i18n="theme_warm_dark">治愈深色</span>
+          </div>
+          <div class="theme-option" data-theme="light">
+            <span class="theme-icon">☀️</span>
+            <span class="theme-label" data-i18n="theme_light">明亮浅色</span>
+          </div>
+          <div class="theme-option" data-theme="dark">
+            <span class="theme-icon">⚡</span>
+            <span class="theme-label" data-i18n="theme_dark">深邃极客</span>
+          </div>
+        </div>
+      </div>
+      <div class="user-area" id="userArea"></div>
+    </div>
+
+    <!-- 专业选择弹窗 -->
+    <div class="modal-overlay" id="majorModal">
+      <div class="modal">
+        <button class="close-btn" id="closeMajorModalBtn">✕</button>
+        <h2>选择专业</h2>
+        <div id="majorList" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+      </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div class="modal-overlay" id="loginModal">
+      <div class="modal">
+        <button class="close-btn" id="closeLoginModal">✕</button>
+        <h2>登录</h2>
+        <div class="login-tabs" style="display:flex; justify-content:center; gap:1.5rem; margin-bottom:1.5rem;">
+          <span class="login-tab active" data-tab="sms" style="cursor:pointer; padding-bottom:0.3rem; border-bottom:2px solid transparent; color:#94a3b8; transition:all 0.2s;">手机号登录</span>
+          <span class="login-tab" data-tab="password" style="cursor:pointer; padding-bottom:0.3rem; border-bottom:2px solid transparent; color:#94a3b8; transition:all 0.2s;">密码登录</span>
+        </div>
+        <div id="smsForm">
+          <div class="sms-hint" style="font-size:0.75rem; color:#64748b; text-align:center; margin-bottom:0.5rem;">⚠️ 当前为模拟环境，真实短信需接入后端服务</div>
+          <div class="input-group" style="position:relative; margin-bottom:1rem;">
+            <input type="tel" id="phoneInput" placeholder="手机号" style="width:100%; padding:0.75rem 1rem; border-radius:0.8rem; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:#f1f5f9; font-size:0.9rem; outline:none;">
+          </div>
+          <div class="input-group sms-row" style="position:relative; margin-bottom:1rem; display:flex; gap:0.5rem;">
+            <input type="text" id="smsCodeInput" placeholder="短信验证码" style="width:100%; padding:0.75rem 1rem; border-radius:0.8rem; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:#f1f5f9; font-size:0.9rem; outline:none; flex:1;">
+            <button class="sms-send-btn" id="sendSmsBtn" style="background:#2563eb; border:none; color:white; padding:0 1rem; border-radius:0.8rem; font-weight:500; cursor:pointer; font-size:0.85rem; white-space:nowrap;">获取验证码</button>
+          </div>
+        </div>
+        <div id="passwordForm" style="display:none;">
+          <div class="input-group" style="position:relative; margin-bottom:1rem;">
+            <input type="text" id="userInput" placeholder="手机号/邮箱/用户名" style="width:100%; padding:0.75rem 1rem; border-radius:0.8rem; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:#f1f5f9; font-size:0.9rem; outline:none;">
+          </div>
+          <div class="input-group" style="position:relative; margin-bottom:1rem;">
+            <input type="password" id="passwordInput" placeholder="密码" style="width:100%; padding:0.75rem 1rem; border-radius:0.8rem; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:#f1f5f9; font-size:0.9rem; outline:none;">
+            <span class="toggle-password" id="togglePassword" style="position:absolute; right:1rem; top:50%; transform:translateY(-50%); cursor:pointer; color:#94a3b8;">👁</span>
+          </div>
+        </div>
+        <!-- 拼图验证 -->
+        <div class="puzzle-container" id="puzzleBox" style="position:relative; height:120px; margin:1rem 0; background:rgba(255,255,255,0.05); border-radius:0.8rem; overflow:hidden; user-select:none;">
+          <canvas id="puzzleCanvas" class="puzzle-canvas" style="width:100%; height:100%;"></canvas>
+        </div>
+        <div class="puzzle-slider-box" id="puzzleSliderBox" style="position:relative; height:44px; margin-top:0.5rem; background:rgba(255,255,255,0.05); border-radius:2rem; display:flex; align-items:center;">
+          <div class="puzzle-track" style="width:100%; height:100%; border-radius:2rem; background:rgba(255,255,255,0.05);"></div>
+          <div class="puzzle-slider" id="puzzleSlider" style="position:absolute; left:0; top:0; height:100%; width:50px; background:#2563eb; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:1.2rem; cursor:grab; z-index:2;">→</div>
+        </div>
+        <button class="submit-btn" id="loginSubmitBtn" disabled style="width:100%; padding:0.75rem; border-radius:0.8rem; background:#2563eb; color:white; border:none; font-weight:600; font-size:0.95rem; cursor:pointer; margin-top:0.5rem; transition:background 0.3s;">登录</button>
+        <div class="other-login" style="margin-top:1.5rem; text-align:center;">
+          <p style="color:#64748b; font-size:0.8rem; margin-bottom:0.8rem;">其他登录方式</p>
+          <div class="social-icons" style="display:flex; justify-content:center; gap:1.5rem;">
+            <div class="social-icon" id="emailLogin" title="邮箱登录" style="width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; font-size:1.5rem;">📧</div>
+            <div class="social-icon" id="wechatLogin" title="微信登录" style="width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; font-size:1.5rem;">💬</div>
+            <div class="social-icon" id="qqLogin" title="QQ登录" style="width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; font-size:1.5rem;">🐧</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+      <!-- 职业列表视图 -->
+      <div id="careerListView">
+        <div class="career-toolbar" id="careerToolbar">
+          <button class="tool-btn active" data-view="grid">📋 卡片视图</button>
+          <button class="tool-btn" data-view="chart">📊 薪资对比</button>
+          <button class="tool-btn" id="favFilterBtn">⭐ 我的收藏 <span id="favCount">0</span></button>
+        </div>
+        <div class="career-grid" id="careerGrid"></div>
+        <div class="salary-chart-section" id="salaryChartSection">
+          <div class="salary-chart-wrap" id="salaryChartWrap"></div>
+        </div>
+        <div class="fav-section" id="favSection">
+          <h2 class="section-title">⭐ 我的收藏职业</h2>
+          <div class="fav-empty" id="favEmpty">还没有收藏任何职业，快去探索吧～</div>
+          <div class="career-grid" id="favGrid"></div>
+        </div>
+      </div>
+      <!-- 职业详情视图 -->
+      <div id="careerDetailView" style="display:none;">
+        <div class="detail-view-header">
+          <button class="back-btn" id="backToListBtn">← 返回列表</button>
+          <div class="detail-hero">
+            <span class="detail-hero-icon" id="detailHeroIcon"></span>
+            <div class="detail-hero-info">
+              <h2 id="detailHeroTitle"></h2>
+              <p id="detailHeroDesc"></p>
+            </div>
+          </div>
+        </div>
+        <div class="detail-layout">
+          <div class="detail-sidebar" id="detailSidebar"></div>
+          <div class="detail-content" id="detailContentArea"></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note">数据基于公开信息整理，仅供参考 · 持续更新中</div>
+  </div>
+
+  <script>
+    (function() {
+      // ========== 主题系统 ==========
+      const THEME_KEY = 'cs_platform_theme';
+      const DEFAULT_THEME = 'warm-dark';
+
+      function getTheme() {
+        return localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+      }
+
+      function setTheme(themeName) {
+        localStorage.setItem(THEME_KEY, themeName);
+        applyTheme(themeName);
+        updateThemeUI(themeName);
+      }
+
+      function applyTheme(themeName) {
+        const html = document.documentElement;
+        if (themeName === 'warm-dark') {
+          html.removeAttribute('data-theme');
+        } else {
+          html.setAttribute('data-theme', themeName);
+        }
+      }
+
+      function updateThemeUI(themeName) {
+        document.querySelectorAll('.theme-option').forEach(opt => {
+          opt.classList.toggle('active', opt.dataset.theme === themeName);
+        });
+        const themeBtn = document.getElementById('themeBtn');
+        const icons = { 'warm-dark': '🎨', 'light': '☀️', 'dark': '⚡' };
+        themeBtn.textContent = icons[themeName] || '🎨';
+      }
+
+      // 主题切换事件
+      const themeBtn = document.getElementById('themeBtn');
+      const themeDropdown = document.getElementById('themeDropdown');
+
+      themeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        themeDropdown.classList.toggle('active');
+      });
+
+      document.querySelectorAll('.theme-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          setTheme(opt.dataset.theme);
+          themeDropdown.classList.remove('active');
+        });
+      });
+
+      document.addEventListener('click', () => {
+        themeDropdown.classList.remove('active');
+      });
+
+      // ========== 专业数据 ==========
+      const majors = [
+        { id: 'cs', name: '计算机科学与技术', icon: '💻', available: true },
+        { id: 'ds', name: '数据科学', icon: '📊', available: false },
+        { id: 'ee', name: '电子信息', icon: '🔬', available: false }
+      ];
+      function getCurrentMajor() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('major') || 'cs';
+      }
+      function setMajor(majorId) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('major', majorId);
+        window.location.href = url.toString();
+      }
+      function getMajorUrl(path, extraParams = {}) {
+        const url = new URL(path, window.location.origin);
+        url.searchParams.set('major', getCurrentMajor());
+        for (const [key, value] of Object.entries(extraParams)) {
+          url.searchParams.set(key, value);
+        }
+        return url.pathname + url.search;
+      }
+      function updateLinks() {
+        const major = getCurrentMajor();
+        document.querySelector('.navbar .logo').href = getMajorUrl('home.html');
+        document.getElementById('navHome').href = getMajorUrl('home.html');
+        document.getElementById('navCourses').href = getMajorUrl('index.html');
+        document.getElementById('navCareer').href = getMajorUrl('career.html');
+        document.getElementById('navDiscuss').href = getMajorUrl('discussion.html');
+        document.getElementById('navChat').href = getMajorUrl('chat.html');
+        document.getElementById('navProfile').href = getMajorUrl('profile.html');
+      }
+
+      // ========== 专业弹窗 ==========
+      const majorModal = document.getElementById('majorModal');
+      document.getElementById('majorSelectorBtn').addEventListener('click', () => {
+        renderMajorModal();
+        majorModal.classList.add('active');
+      });
+      document.getElementById('closeMajorModalBtn').addEventListener('click', () => majorModal.classList.remove('active'));
+      majorModal.addEventListener('click', (e) => { if (e.target === majorModal) majorModal.classList.remove('active'); });
+
+      function renderMajorModal() {
+        const list = document.getElementById('majorList');
+        const currentMajor = getCurrentMajor();
+        list.innerHTML = majors.map(m => {
+          const sel = m.id === currentMajor ? 'selected' : '';
+          const label = m.available ? `${m.icon} ${m.name}` : `${m.icon} ${m.name}（即将上线）`;
+          return `<div class="major-option ${sel}" data-major="${m.id}" style="padding:0.8rem; cursor:pointer; border-radius:0.5rem; background:rgba(0,0,0,0.05); margin-bottom:0.3rem;">${label}</div>`;
+        }).join('');
+        list.querySelectorAll('.major-option').forEach(opt => {
+          opt.addEventListener('click', () => {
+            if (!majors.find(m => m.id === opt.dataset.major)?.available) return;
+            setMajor(opt.dataset.major);
+          });
+        });
+      }
+
+      // ========== 用户功能 ==========
+      const userArea = document.getElementById('userArea');
+      const CURRENT_USER_KEY = 'cs_platform_current_user';
+      const loginModal = document.getElementById('loginModal');
+
+      function openLoginModal() {
+        loginModal.classList.add('active');
+        resetLoginModal();
+        initPuzzle();
+      }
+
+      function closeLoginModal() {
+        loginModal.classList.remove('active');
+      }
+
+      function resetLoginModal() {
+        document.getElementById('phoneInput').value = '';
+        document.getElementById('smsCodeInput').value = '';
+        document.getElementById('userInput').value = '';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('loginSubmitBtn').disabled = true;
+        document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector('.login-tab[data-tab="sms"]').classList.add('active');
+        document.getElementById('smsForm').style.display = 'block';
+        document.getElementById('passwordForm').style.display = 'none';
+      }
+
+      // 登录标签切换
+      document.querySelectorAll('.login-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          if (tab.dataset.tab === 'sms') {
+            document.getElementById('smsForm').style.display = 'block';
+            document.getElementById('passwordForm').style.display = 'none';
+          } else {
+            document.getElementById('smsForm').style.display = 'none';
+            document.getElementById('passwordForm').style.display = 'block';
+          }
+        });
+      });
+
+      document.getElementById('closeLoginModal').addEventListener('click', closeLoginModal);
+      loginModal.addEventListener('click', (e) => {
+        if (e.target === loginModal) closeLoginModal();
+      });
+
+      // 验证码发送
+      let smsCountdown = 0;
+      document.getElementById('sendSmsBtn').addEventListener('click', function() {
+        const phone = document.getElementById('phoneInput').value;
+        if (!/^1\d{10}$/.test(phone)) {
+          alert('请输入正确的手机号');
+          return;
+        }
+        smsCountdown = 60;
+        this.disabled = true;
+        this.textContent = '60s';
+        const timer = setInterval(() => {
+          smsCountdown--;
+          if (smsCountdown <= 0) {
+            clearInterval(timer);
+            this.disabled = false;
+            this.textContent = '获取验证码';
+          } else {
+            this.textContent = smsCountdown + 's';
+          }
+        }, 1000);
+        alert('⚠️ 模拟环境：验证码已发送（真实环境需后端服务）');
+      });
+
+      // 密码显示切换
+      document.getElementById('togglePassword').addEventListener('click', function() {
+        const input = document.getElementById('passwordInput');
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+
+      // ========== 拼图验证 ==========
+      let puzzleVerified = false;
+      function initPuzzle() {
+        const canvas = document.getElementById('puzzleCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('puzzleSlider');
+        const box = document.getElementById('puzzleBox');
+
+        // 尺寸适配
+        function resize() {
+          canvas.width = box.clientWidth;
+          canvas.height = box.clientHeight;
+          drawPuzzle();
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        let puzzleX = 50;
+        let puzzleY = 50;
+        let targetX = canvas.width - 100;
+        let offsetX = 0;
+        puzzleVerified = false;
+
+        function drawPuzzle() {
+          // 清空
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          // 背景网格
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+          for(let i=0;i<canvas.width;i+=40) {
+            ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
+          }
+          for(let j=0;j<canvas.height;j+=40) {
+            ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(canvas.width,j); ctx.stroke();
+          }
+          // 目标位置
+          ctx.fillStyle = 'rgba(37,99,235,0.2)';
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 2;
+          drawPuzzlePiece(ctx, targetX, puzzleY, true);
+          // 滑块
+          ctx.fillStyle = 'rgba(124,58,237,0.8)';
+          drawPuzzlePiece(ctx, puzzleX + offsetX, puzzleY, false);
+        }
+
+        function drawPuzzlePiece(ctx, x, y, isHole) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 50, y);
+          ctx.lineTo(x + 50, y + 10);
+          ctx.arc(x + 60, y + 10, 10, Math.PI, 0, false);
+          ctx.lineTo(x + 70, y);
+          ctx.lineTo(x + 100, y);
+          ctx.lineTo(x + 100, y + 50);
+          ctx.lineTo(x + 90, y + 50);
+          ctx.arc(x + 90, y + 60, 10, Math.PI*1.5, Math.PI*0.5, false);
+          ctx.lineTo(x + 100, y + 70);
+          ctx.lineTo(x + 100, y + 100);
+          ctx.lineTo(x, y + 100);
+          ctx.lineTo(x, y + 70);
+          ctx.lineTo(x + 10, y + 70);
+          ctx.arc(x + 10, y + 60, 10, Math.PI*0.5, Math.PI*1.5, true);
+          ctx.lineTo(x, y + 50);
+          ctx.closePath();
+          if(isHole) {
+            ctx.stroke();
+          } else {
+            ctx.fill();
+          }
+        }
+
+        let dragging = false;
+        let startX = 0;
+        slider.addEventListener('mousedown', (e) => {
+          dragging = true;
+          startX = e.clientX;
+        });
+        document.addEventListener('mousemove', (e) => {
+          if(!dragging) return;
+          const delta = e.clientX - startX;
+          const maxMove = document.getElementById('puzzleSliderBox').clientWidth - slider.clientWidth;
+          offsetX = Math.min(maxMove, Math.max(0, delta));
+          slider.style.left = offsetX + 'px';
+          // 同步拼图
+          puzzleX = 50;
+          puzzleX += offsetX;
+          drawPuzzle();
+        });
+        document.addEventListener('mouseup', () => {
+          if(dragging) {
+            dragging = false;
+            // 验证位置
+            if(Math.abs((puzzleX + offsetX) - targetX) < 10) {
+              puzzleVerified = true;
+              slider.style.background = '#10b981';
+              slider.textContent = '✓';
+              document.getElementById('loginSubmitBtn').disabled = false;
+            } else {
+              // 复位
+              offsetX = 0;
+              slider.style.left = '0px';
+              slider.style.background = '#2563eb';
+              slider.textContent = '→';
+              puzzleX = 50;
+              drawPuzzle();
+            }
+          }
+        });
+        drawPuzzle();
+      }
+
+      // 登录提交
+      document.getElementById('loginSubmitBtn').addEventListener('click', function() {
+        if(!puzzleVerified) {
+          alert('请先完成拼图验证');
+          return;
+        }
+        const isSms = document.getElementById('smsForm').style.display !== 'none';
+        let username;
+        if(isSms) {
+          const phone = document.getElementById('phoneInput').value;
+          if(!phone) { alert('请输入手机号'); return; }
+          username = '用户' + phone.slice(-4);
+        } else {
+          const user = document.getElementById('userInput').value;
+          if(!user) { alert('请输入账号'); return; }
+          username = user;
+        }
+        localStorage.setItem(CURRENT_USER_KEY, username);
+        alert('登录成功！欢迎 ' + username);
+        closeLoginModal();
+        updateUserUI();
+      });
+
+      // 快捷登录
+      document.getElementById('emailLogin').addEventListener('click', function() {
+        const user = prompt('请输入邮箱模拟登录（如 a@b.com）');
+        if(user) {
+          localStorage.setItem(CURRENT_USER_KEY, user.split('@')[0]);
+          alert('登录成功！');
+          closeLoginModal();
+          updateUserUI();
+        }
+      });
+      document.getElementById('wechatLogin').addEventListener('click', function() {
+        const name = '微信用户' + Math.floor(Math.random()*1000);
+        localStorage.setItem(CURRENT_USER_KEY, name);
+        alert('微信登录成功！欢迎 ' + name);
+        closeLoginModal();
+        updateUserUI();
+      });
+      document.getElementById('qqLogin').addEventListener('click', function() {
+        const name = 'QQ用户' + Math.floor(Math.random()*1000);
+        localStorage.setItem(CURRENT_USER_KEY, name);
+        alert('QQ登录成功！欢迎 ' + name);
+        closeLoginModal();
+        updateUserUI();
+      });
+
+      function updateUserUI() {
+        const currentUser = localStorage.getItem(CURRENT_USER_KEY);
+        if (currentUser) {
+          const avatar = localStorage.getItem('cs_platform_avatar');
+          const avatarStyle = avatar 
+            ? `background-image: url(${avatar}); background-size: cover; background-position: center; color: transparent;` 
+            : '';
+          const initial = avatar ? '' : currentUser[0].toUpperCase();
+
+          userArea.innerHTML = `
+            <span style="color:#475569; font-size:0.85rem;">${currentUser}</span>
+            <div class="user-avatar" id="profileAvatar" 
+                 style="cursor:pointer; ${avatarStyle}">${initial}</div>
+            <button class="login-btn" id="logoutBtn" style="font-size:0.8rem;">退出</button>
+          `;
+          document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem(CURRENT_USER_KEY);
+            updateUserUI();
+          });
+          document.getElementById('profileAvatar').addEventListener('click', () => {
+            window.location.href = getMajorUrl('profile.html');
+          });
+        } else {
+          userArea.innerHTML = `<button class="login-btn" id="loginBtn">登录</button>`;
+          document.getElementById('loginBtn').addEventListener('click', openLoginModal);
+        }
+      }
+
+      // ========== 统一职业数据（双层架构） ==========
+      let careerData = {};
+      let _careerDataReady = false;
+
+      (function loadCareerData() {
+        fetch('data/careers.json')
+          .then(function(response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.text();
+          })
+          .then(function(text) {
+            try {
+              var careers = JSON.parse(text);
+              careerData = {};
+              careers.forEach(function(c) { careerData[c.id] = c; });
+              _careerDataReady = true;
+              renderCareerCards();
+              renderSalaryChart();
+              initCareerToolbar();
+              var hash = location.hash;
+              if (hash.startsWith('#career/')) {
+                var careerId = hash.replace('#career/', '');
+                if (careerData[careerId]) showCareerDetail(careerId);
+              }
+            } catch(e) {
+              console.error('JSON解析失败:', e);
+              var grid = document.getElementById('careerGrid');
+              if (grid) grid.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>数据格式错误，请检查 careers.json</p></div>';
+            }
+          })
+          .catch(function(err) {
+            console.error('职业数据加载失败:', err);
+            var grid = document.getElementById('careerGrid');
+            if (grid) grid.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>职业数据加载失败，请尝试刷新页面。<br>如果问题持续，请联系站长。</p></div>';
+          });
+      })();
+      function hasDetailData(career) {
+        return career.learningPath && career.learningPath.length > 0;
+      }
+
+      // ========== 收藏功能 ==========
+      const FAV_CAREERS_KEY = 'cs_fav_careers';
+      function getFavCareers() {
+        try { return JSON.parse(localStorage.getItem(FAV_CAREERS_KEY) || '[]'); } catch(e) { return []; }
+      }
+      function saveFavCareers(list) { localStorage.setItem(FAV_CAREERS_KEY, JSON.stringify(list)); }
+      function toggleFavCareer(careerId, e) {
+        e.stopPropagation();
+        var favs = getFavCareers();
+        var idx = favs.indexOf(careerId);
+        if (idx > -1) { favs.splice(idx, 1); } else { favs.push(careerId); }
+        saveFavCareers(favs);
+        refreshBookmarkUI(careerId);
+        updateFavCount();
+      }
+      function refreshBookmarkUI(careerId) {
+        var favs = getFavCareers();
+        var btns = document.querySelectorAll('.career-bookmark[data-id="' + careerId + '"]');
+        btns.forEach(function(btn) {
+          btn.classList.toggle('saved', favs.indexOf(careerId) > -1);
+          btn.textContent = favs.indexOf(careerId) > -1 ? '★' : '☆';
+        });
+      }
+      function updateFavCount() {
+        var favs = getFavCareers();
+        document.getElementById('favCount').textContent = favs.length;
+      }
+
+      // ========== 渲染职业卡片列表 ==========
+      function renderCareerCards() {
+        const grid = document.getElementById('careerGrid');
+        const favs = getFavCareers();
+        const careers = Object.values(careerData);
+        grid.innerHTML = careers.map(career => 
+          '<div class="career-card" data-id="' + career.id + '">' +
+            '<div class="career-bookmark' + (favs.indexOf(career.id) > -1 ? ' saved' : '') + '" data-id="' + career.id + '">' + (favs.indexOf(career.id) > -1 ? '★' : '☆') + '</div>' +
+            '<div class="career-icon">' + career.icon + '</div>' +
+            '<div class="career-title">' + career.title + '</div>' +
+            '<div class="career-desc">' + career.desc + '</div>' +
+            '<div class="career-meta">' +
+              '<span class="salary-tag">💰 ' + career.salary + '</span>' +
+              '<span class="demand-tag">📈 需求' + career.demand + '</span>' +
+            '</div>' +
+          '</div>'
+        ).join('');
+
+        document.querySelectorAll('.career-bookmark').forEach(function(btn) {
+          btn.addEventListener('click', function(e) { toggleFavCareer(btn.dataset.id, e); });
+        });
+
+        document.querySelectorAll('.career-card').forEach(card => {
+          card.addEventListener('click', () => {
+            showCareerDetail(card.dataset.id);
+          });
+        });
+        updateFavCount();
+      }
+
+      let currentCareerId = null;
+      let currentTab = 'skillTree';
+
+      function showCareerDetail(careerId) {
+        const career = careerData[careerId];
+        if (!career) return;
+
+        currentCareerId = careerId;
+        currentTab = 'skillTree';
+
+        document.getElementById('careerListView').style.display = 'none';
+        document.getElementById('careerDetailView').style.display = 'block';
+        document.getElementById('detailHeroIcon').textContent = career.icon;
+        document.getElementById('detailHeroTitle').textContent = career.title;
+        document.getElementById('detailHeroDesc').textContent = career.desc;
+
+        const hasData = hasDetailData(career);
+        const sidebar = document.getElementById('detailSidebar');
+        sidebar.innerHTML = '';
+        const tabs = [
+          { key: 'skillTree',    icon: '🌳', label: '技能图谱' },
+          { key: 'learningPath', icon: '🗺️', label: '学习路径' },
+          { key: 'requirements', icon: '💼', label: '招聘要求' },
+          { key: 'interview',    icon: '💡', label: '面试题' }
+        ];
+        if (!hasData) {
+          sidebar.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;padding:0.7rem 1rem;">暂无详细数据</div>';
+          document.getElementById('detailContentArea').innerHTML = '<div class="detail-section"><p style="color:var(--text-muted);padding:2rem;text-align:center;">该职业的详细数据正在整理中，敬请期待。</p></div>';
+        } else {
+          tabs.forEach(tab => {
+            const btn = document.createElement('button');
+            btn.className = 'sidebar-item' + (tab.key === currentTab ? ' active' : '');
+            btn.innerHTML = `<span class="sidebar-icon">${tab.icon}</span>${tab.label}`;
+            btn.addEventListener('click', () => switchDetailTab(tab.key, career));
+            sidebar.appendChild(btn);
+          });
+          switchDetailTab(currentTab, career);
+        }
+
+        if (history.pushState) {
+          history.pushState({ view: 'detail', careerId }, '', '#career/' + careerId);
+        }
+      }
+
+      function showCareerList() {
+        document.getElementById('careerDetailView').style.display = 'none';
+        document.getElementById('careerListView').style.display = 'block';
+        currentCareerId = null;
+        if (history.pushState) {
+          history.pushState({ view: 'list' }, '', '#');
+        }
+      }
+
+      function switchDetailTab(tabKey, career) {
+        currentTab = tabKey;
+        const sidebarItems = document.querySelectorAll('#detailSidebar .sidebar-item');
+        sidebarItems.forEach(item => {
+          item.classList.toggle('active', item.textContent.includes(
+            { skillTree: '技能图谱', learningPath: '学习路径', requirements: '招聘要求', interview: '面试题' }[tabKey]
+          ));
+        });
+
+        const contentArea = document.getElementById('detailContentArea');
+        switch (tabKey) {
+          case 'skillTree':
+            contentArea.innerHTML = renderSkillTreeSection(career);
+            break;
+          case 'learningPath':
+            contentArea.innerHTML = renderLearningPathSection(career);
+            break;
+          case 'requirements':
+            contentArea.innerHTML = renderRequirementsSection(career);
+            break;
+          case 'interview':
+            contentArea.innerHTML = renderInterviewSection(career);
+            break;
+        }
+      }
+
+      // ========== 技能树渲染（递归 + 熟练度标签） ==========
+      function renderSkillTreeSection(career) {
+        if (!career.skillTree || !career.skillTree.length) return '<div class="detail-section"><div class="empty-state"><div class="empty-state-icon">🌳</div><p class="empty-state-text">暂无技能树数据</p></div></div>';
+        const treeHtml = career.skillTree.map(node => renderSkillNode(node, 0)).join('');
+        return '<div class="detail-section"><h3>🌳 核心技能图谱</h3><div style="padding-left:1rem;" id="skillTreeRoot">' + treeHtml + '</div></div>';
+      }
+
+      function renderSkillNode(node, depth) {
+        const hasChildren = node.children && node.children.length > 0;
+        const typeClass = 'node-type-' + (node.type || 'recommended');
+        const typeLabels = { core: '核心', recommended: '推荐', optional: '可选' };
+        const typeLabel = typeLabels[node.type] || '推荐';
+
+        var metaHtml = '';
+        if (node.proficiency) {
+          var profMap = { '精通': 'prof-advanced', '熟练': 'prof-intermediate', '入门': 'prof-beginner' };
+          var profClass = profMap[node.proficiency] || 'prof-beginner';
+          metaHtml = '<span class="proficiency-badge ' + profClass + '">' + node.proficiency + '</span>';
+        } else if (node.importance) {
+          metaHtml = '<span class="node-importance">' + '★'.repeat(node.importance) + '☆'.repeat(5 - node.importance) + '</span>';
+        }
+
+        if (hasChildren) {
+          var childrenHtml = node.children.map(function(child) { return renderSkillNode(child, depth + 1); }).join('');
+          return '<div class="skill-tree-node ' + typeClass + '"><span class="node-toggle" onclick="window.toggleSkillNode(this)">▼</span><div class="skill-node-box"><span class="node-type-badge">' + typeLabel + '</span>' + node.name + metaHtml + '</div><div class="node-children">' + childrenHtml + '</div></div>';
+        }
+        return '<div class="skill-tree-node leaf ' + typeClass + '"><div class="skill-node-box"><span class="node-type-badge">' + typeLabel + '</span>' + node.name + metaHtml + '</div></div>';
+      }
+
+      window.toggleSkillNode = function(toggle) {
+        var node = toggle.parentElement;
+        var children = node.querySelector('.node-children');
+        if (children) {
+          children.classList.toggle('collapsed');
+          toggle.classList.toggle('collapsed');
+        }
+      };
+
+      // ========== 学习路径渲染 ==========
+      function renderLearningPathSection(career) {
+        if (!career.learningPath || !career.learningPath.length) return '<div class="detail-section"><div class="empty-state"><div class="empty-state-icon">🗺️</div><p class="empty-state-text">暂无学习路径数据</p></div></div>';
+        var stepsHtml = career.learningPath.map(function(s, i) {
+          var stepNum = (i + 1).toString().padStart(2, '0');
+          var stepName = typeof s === 'string' ? s : (s.step || s.name || '');
+          return '<div class="timeline-step" data-step-idx="' + i + '"><span class="timeline-step-num">' + stepNum + '</span><h4>' + stepName + '</h4></div>';
+        }).join('');
+        return '<div class="detail-section"><h3>🗺️ 推荐学习路径</h3><div class="timeline">' + stepsHtml + '</div></div>';
+      }
+
+      // ========== 招聘要求渲染（分类筛选 + 高亮标记） ==========
+      function renderRequirementsSection(career) {
+        if (!career.requirements || !career.requirements.length) return '<div class="detail-section"><div class="empty-state"><div class="empty-state-icon">💼</div><p class="empty-state-text">暂无招聘数据</p></div></div>';
+        var hasCategories = career.requirements.some(function(r) { return r.category; });
+        var categoryLabels = { tech: '💻 技术要求', soft: '🤝 软技能', bonus: '🌟 加分项', all: '📋 全部' };
+        var filterHtml = '';
+        if (hasCategories) {
+          var counts = { all: career.requirements.length };
+          career.requirements.forEach(function(r) { var c = r.category || 'all'; counts[c] = (counts[c] || 0) + 1; });
+          filterHtml = '<div class="req-category-filters" id="reqCategoryFilters">' +
+            ['all', 'tech', 'soft', 'bonus'].map(function(cat) {
+              return '<button class="req-category-btn' + (cat === 'all' ? ' active' : '') + '" data-cat="' + cat + '" onclick="window.filterRequirements(this, \'' + career.id + '\')">' + categoryLabels[cat] + '<span class="req-category-count">(' + (counts[cat] || 0) + ')</span></button>';
+            }).join('') + '</div>';
+        }
+        var cardsHtml = career.requirements.map(function(req, i) {
+          var catClass = req.category ? ' category-' + req.category : '';
+          var hlClass = req.highlight ? ' highlight' : '';
+          var tagsHtml = (req.tags || []).map(function(t) { return '<span class="req-tag">' + t + '</span>'; }).join('');
+          var descHtml = req.desc ? '<div class="req-card-desc">' + req.desc + '</div>' : '';
+          return '<div class="requirement-card' + catClass + hlClass + '" data-cat="' + (req.category || 'all') + '" data-idx="' + i + '"><div class="req-card-header"><div><div class="req-company">' + req.company + '</div><div class="req-position">' + req.position + '</div></div><div class="req-salary">💰 ' + req.salary + '</div></div>' + descHtml + '<div class="req-tags">' + tagsHtml + '</div></div>';
+        }).join('');
+        return '<div class="detail-section"><h3>💼 最新招聘要求</h3>' + filterHtml + '<div class="requirements-grid" id="requirementsGrid">' + cardsHtml + '</div></div>';
+      }
+
+      window.filterRequirements = function(btn, careerId) {
+        document.querySelectorAll('#reqCategoryFilters .req-category-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var cat = btn.dataset.cat;
+        document.querySelectorAll('#requirementsGrid .requirement-card').forEach(function(card) {
+          card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+        });
+      };
+
+      // ========== 面试题渲染（难度筛选 + 展开收起） ==========
+      function renderInterviewSection(career) {
+        if (!career.interviewQuestions || !career.interviewQuestions.length) return '<div class="detail-section"><div class="empty-state"><div class="empty-state-icon">💡</div><p class="empty-state-text">暂无面试题数据</p></div></div>';
+        var hasDifficulty = career.interviewQuestions.some(function(q) { return q.difficulty; });
+        var diffLabels = { easy: '🟢 简单', medium: '🟡 中等', hard: '🔴 困难' };
+        var diffCounts = { all: career.interviewQuestions.length };
+        career.interviewQuestions.forEach(function(q) { var d = q.difficulty || 'all'; diffCounts[d] = (diffCounts[d] || 0) + 1; });
+        var filterHtml = '';
+        if (hasDifficulty) {
+          filterHtml = '<div class="interview-filters" id="interviewFilters">' +
+            ['all', 'easy', 'medium', 'hard'].map(function(diff) {
+              return '<button class="interview-filter-btn' + (diff === 'all' ? ' active' : '') + '" data-diff="' + diff + '" onclick="window.filterInterview(this, \'' + career.id + '\')">' + (diffLabels[diff] || '📋 全部') + '<span class="req-category-count">(' + (diffCounts[diff] || 0) + ')</span></button>';
+            }).join('') + '</div>';
+        }
+        var itemsHtml = career.interviewQuestions.map(function(q, i) {
+          var diffHtml = q.difficulty ? '<span class="difficulty-badge diff-' + q.difficulty + '">' + (diffLabels[q.difficulty] || q.difficulty) + '</span>' : '';
+          var linkHtml = q.link ? '<a href="' + q.link + '" target="_blank" rel="noopener" class="interview-link">📎 参考链接</a>' : '';
+          return '<div class="interview-item" data-diff="' + (q.difficulty || 'all') + '" data-idx="' + i + '"><div class="interview-question" onclick="window.toggleInterview(this)"><div><span class="interview-category">' + q.category + '</span><span class="interview-q-text">' + (i + 1) + '. ' + q.q + '</span>' + diffHtml + '</div><span class="interview-arrow">▼</span></div><div class="interview-answer collapsed"><div class="interview-a-text">' + q.a + linkHtml + '</div></div></div>';
+        }).join('');
+        return '<div class="detail-section"><h3>💡 常见面试题</h3><p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.8rem;">💡 点击题目展开答案</p>' + filterHtml + '<div id="interviewList">' + itemsHtml + '</div></div>';
+      }
+
+      window.filterInterview = function(btn, careerId) {
+        document.querySelectorAll('#interviewFilters .interview-filter-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var diff = btn.dataset.diff;
+        document.querySelectorAll('#interviewList .interview-item').forEach(function(item) {
+          item.style.display = (diff === 'all' || item.dataset.diff === diff) ? '' : 'none';
+        });
+      };
+
+      window.toggleInterview = function(questionEl) {
+        var item = questionEl.parentElement;
+        var answer = item.querySelector('.interview-answer');
+        var arrow = questionEl.querySelector('.interview-arrow');
+        if (answer) {
+          var isCollapsed = answer.classList.contains('collapsed');
+          if (isCollapsed) {
+            answer.classList.remove('collapsed');
+            arrow.style.transform = 'rotate(180deg)';
+          } else {
+            answer.classList.add('collapsed');
+            arrow.style.transform = 'rotate(0deg)';
+          }
+        }
+      };
+
+      // ========== 返回列表按钮 ==========
+      document.getElementById('backToListBtn').addEventListener('click', showCareerList);
+
+      // ========== 浏览器前进后退支持 ==========
+      window.addEventListener('hashchange', () => {
+        const hash = location.hash;
+        if (hash.startsWith('#career/')) {
+          const careerId = hash.replace('#career/', '');
+          if (careerData[careerId]) {
+            showCareerDetail(careerId);
+          }
+        } else if (hash === '' || hash === '#') {
+          showCareerList();
+        }
+      });
+
+      // 处理初始hash
+      if (location.hash.startsWith('#career/')) {
+        const careerId = location.hash.replace('#career/', '');
+        if (careerData[careerId]) {
+          setTimeout(() => showCareerDetail(careerId), 0);
+        }
+      }
+      // ========== 薪资对比图表 ==========
+      function renderSalaryChart() {
+        var wrap = document.getElementById('salaryChartWrap');
+        if (!wrap) return;
+        var careers = Object.values(careerData);
+        var maxSalary = 0;
+        var parsed = careers.map(function(c) {
+          var parts = c.salary.split('-');
+          var high = parseInt(parts[parts.length - 1]) || 0;
+          if (high > maxSalary) maxSalary = high;
+          return { id: c.id, icon: c.icon, title: c.title, salary: c.salary, high: high };
+        });
+        var html = '';
+        parsed.forEach(function(p) {
+          var width = maxSalary > 0 ? (p.high / maxSalary * 100) : 0;
+          var tierClass = p.high < 30 ? 'low' : (p.high < 50 ? 'mid' : 'high');
+          html += '<div class="salary-bar-row" onclick="window.location.hash=\'#career/' + p.id + '\';showCareerDetail(\'' + p.id + '\');">' +
+            '<span class="salary-bar-label">' + p.icon + ' ' + p.title + '</span>' +
+            '<span class="salary-bar-track"><span class="salary-bar-fill ' + tierClass + '" style="width:' + Math.max(width, 3) + '%"></span></span>' +
+            '<span class="salary-bar-value">💰 ' + p.salary + 'k</span>' +
+            '</div>';
+        });
+        wrap.innerHTML = html;
+      }
+
+      function initCareerToolbar() {
+        var toolbar = document.getElementById('careerToolbar');
+        toolbar.querySelectorAll('.tool-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var view = btn.dataset.view;
+            var grid = document.getElementById('careerGrid');
+            var chart = document.getElementById('salaryChartSection');
+            var favSection = document.getElementById('favSection');
+            toolbar.querySelectorAll('.tool-btn').forEach(function(b) { b.classList.remove('active'); });
+            if (view === 'grid') {
+              btn.classList.add('active');
+              grid.style.display = '';
+              chart.classList.remove('active');
+              favSection.classList.remove('active');
+            } else if (view === 'chart') {
+              btn.classList.add('active');
+              grid.style.display = 'none';
+              chart.classList.add('active');
+              favSection.classList.remove('active');
+            }
+          });
+        });
+        document.getElementById('favFilterBtn').addEventListener('click', function() {
+          var grid = document.getElementById('careerGrid');
+          var chart = document.getElementById('salaryChartSection');
+          var favSection = document.getElementById('favSection');
+          var toolbar = document.getElementById('careerToolbar');
+          var favs = getFavCareers();
+          toolbar.querySelectorAll('.tool-btn').forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+          grid.style.display = 'none';
+          chart.classList.remove('active');
+          favSection.classList.add('active');
+          if (favs.length === 0) {
+            document.getElementById('favEmpty').style.display = '';
+            document.getElementById('favGrid').innerHTML = '';
+          } else {
+            document.getElementById('favEmpty').style.display = 'none';
+            var careers = Object.values(careerData).filter(function(c) { return favs.indexOf(c.id) > -1; });
+            document.getElementById('favGrid').innerHTML = careers.map(function(career) {
+              return '<div class="career-card" data-id="' + career.id + '">' +
+                '<div class="career-bookmark saved" data-id="' + career.id + '">★</div>' +
+                '<div class="career-icon">' + career.icon + '</div>' +
+                '<div class="career-title">' + career.title + '</div>' +
+                '<div class="career-desc">' + career.desc + '</div>' +
+                '<div class="career-meta">' +
+                  '<span class="salary-tag">💰 ' + career.salary + '</span>' +
+                  '<span class="demand-tag">📈 需求' + career.demand + '</span>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+            document.querySelectorAll('#favGrid .career-bookmark').forEach(function(btn) {
+              btn.addEventListener('click', function(e) { toggleFavCareer(btn.dataset.id, e); });
+            });
+            document.querySelectorAll('#favGrid .career-card').forEach(function(card) {
+              card.addEventListener('click', function() { showCareerDetail(card.dataset.id); });
+            });
+          }
+        });
+      }
+
+      // 初始加载
+      const initialTheme = getTheme();
+      applyTheme(initialTheme);
+      updateThemeUI(initialTheme);
+      updateLinks();
+      updateUserUI();
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'cs_platform_current_user') { updateUserUI(); }
+      });
+    })();
+  </script>
+  <script src="js/i18n.js"></script>
+  <script src="mini_pomodoro_global.js"></script>
+</body>
+</html>

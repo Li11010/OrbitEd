@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>课程体系 · 计算机科学与技术</title>
+    <style>
+        /* ==========================================
+           学途导航主题系统
+           三种主题模式：
+           1. 暖深色治愈系（默认）
+           2. 明亮浅色系
+           3. 深邃极客系
+           ========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { font-size: 14px; }
+        
+        /* --- 主题变量定义 --- */
+        :root {
+            --bg-primary: #1a1918;
+            --bg-secondary: #232221;
+            --bg-card: rgba(250,248,245,0.03);
+            --bg-glass: rgba(250,248,245,0.06);
+            --border: rgba(250,248,245,0.08);
+            --border-hover: rgba(107,127,215,0.25);
+            --accent-primary: #6b7fd7;
+            --accent-secondary: #ff9a76;
+            --text-primary: #faf8f5;
+            --text-secondary: #9b9590;
+            --text-muted: #5f5955;
+            --shadow-soft: 0 8px 30px rgba(0,0,0,0.2);
+            --shadow-medium: 0 16px 48px rgba(0,0,0,0.25);
+            --radius-card: 2rem;
+            --radius-button: 999px;
+            --radius-input: 1.2rem;
+        }
+        
+        /* 主题2：明亮浅色 */
+        html[data-theme="light"]:root {
+            --bg-primary: #f8f7f4;
+            --bg-secondary: #eae7e1;
+            --bg-card: rgba(255,255,255,0.9);
+            --bg-glass: rgba(255,255,255,0.95);
+            --border: rgba(16,24,40,0.1);
+            --border-hover: rgba(107,127,215,0.35);
+            --accent-primary: #5b6fd6;
+            --accent-secondary: #f59e0b;
+            --text-primary: #101828;
+            --text-secondary: #475467;
+            --text-muted: #98a2b3;
+            --shadow-soft: 0 4px 20px rgba(16,24,40,0.08);
+            --shadow-medium: 0 8px 32px rgba(16,24,40,0.12);
+        }
+        
+        /* 主题3：深邃极客 */
+        html[data-theme="dark"]:root {
+            --bg-primary: #0d0d0f;
+            --bg-secondary: #15161b;
+            --bg-card: rgba(20,24,36,0.9);
+            --bg-glass: rgba(15,23,42,0.95);
+            --border: rgba(148,163,184,0.12);
+            --border-hover: rgba(89,165,255,0.4);
+            --accent-primary: #60a5fa;
+            --accent-secondary: #f43f5e;
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --shadow-soft: 0 12px 40px rgba(0,0,0,0.4);
+            --shadow-medium: 0 20px 64px rgba(0,0,0,0.5);
+        }
+        
+        /* --- 主题切换组件 --- */
+        .theme-switcher {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .theme-btn {
+            width: 44px; height: 44px;
+            border-radius: var(--radius-button);
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-btn:hover {
+            background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-glass));
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+        .theme-dropdown {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 0.6rem;
+            min-width: 200px;
+            display: none;
+            box-shadow: var(--shadow-soft);
+            z-index: 99999;
+            animation: popUp 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-dropdown.active {
+            display: block;
+        }
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-button);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .theme-option:hover {
+            background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-card));
+            color: var(--accent-primary);
+        }
+        .theme-option.active {
+            background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+        .theme-icon {
+            font-size: 1.2rem;
+        }
+        .theme-label {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* --- 语言切换器 --- */
+        .lang-switcher {
+            position: relative;
+        }
+        .lang-btn {
+            width: 44px;
+            height: 44px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: var(--radius-button);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .lang-btn:hover {
+            background: color-mix(in srgb, var(--accent-secondary) 12%, var(--bg-card));
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
+            transform: scale(1.05);
+        }
+        .lang-dropdown {
+            position: absolute;
+            top: 54px;
+            right: 0;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 0.6rem;
+            min-width: 200px;
+            display: none;
+            box-shadow: var(--shadow-soft);
+            z-index: 99999;
+            animation: popUp 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .lang-dropdown.active {
+            display: block;
+        }
+        .lang-option {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-button);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .lang-option:hover {
+            background: color-mix(in srgb, var(--accent-secondary) 8%, var(--bg-card));
+            color: var(--accent-secondary);
+        }
+        .lang-option.active {
+            background: color-mix(in srgb, var(--accent-secondary) 15%, var(--bg-card));
+            color: var(--accent-secondary);
+            border: 1px solid var(--accent-secondary);
+        }
+        .lang-icon {
+            font-size: 1.2rem;
+        }
+        .lang-label {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        /* 动画 */
+        @keyframes popUp {
+            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        body {
+            font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .navbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2.5rem; height: 4.5rem;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0; flex-wrap: wrap; z-index: 9990;
+        }
+        .logo {
+            font-size: 1.4rem; font-weight: 600; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.6rem;
+            text-decoration: none;
+        }
+        .logo-icon {
+            width: 36px; height: 36px; border-radius: var(--radius-button);
+            background: linear-gradient(135deg, var(--accent-primary), color-mix(in srgb, var(--accent-primary) 70%, white));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+            box-shadow: 0 4px 20px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+        }
+        .nav-links { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
+        .nav-links a, .nav-links button {
+            text-decoration: none; color: var(--text-secondary); font-weight: 500;
+            font-size: 0.95rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: none; border: none; cursor: pointer;
+            font-family: inherit;
+        }
+        .nav-links a:hover, .nav-links button:hover { color: var(--text-primary); transform: translateY(-2px); }
+        .nav-links a.active { color: var(--accent-primary); }
+        .major-selector {
+            background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card)); border: 1px solid var(--border-hover);
+            color: var(--accent-primary); padding: 0.6rem 1.4rem; border-radius: var(--radius-button);
+            font-weight: 500; cursor: pointer; font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .major-selector:hover { background: color-mix(in srgb, var(--accent-primary) 18%, var(--bg-card)); transform: translateY(-2px); }
+        .user-area { display: flex; align-items: center; gap: 1.2rem; }
+        .login-btn {
+            background: var(--bg-glass); border: 1px solid var(--border);
+            color: var(--text-primary); padding: 0.6rem 1.5rem; border-radius: var(--radius-button);
+            font-weight: 500; cursor: pointer; font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .login-btn:hover { background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card)); border-color: var(--accent-primary); transform: translateY(-2px); }
+        .user-avatar {
+            width: 2.4rem; height: 2.4rem; border-radius: var(--radius-button);
+            background: linear-gradient(135deg, var(--accent-primary), color-mix(in srgb, var(--accent-primary) 70%, white));
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-weight: 600; font-size: 0.9rem; cursor: pointer;
+            box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .user-avatar:hover { transform: scale(1.05); }
+
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            color: var(--text-primary); padding: 3rem 2rem; text-align: center;
+        }
+        .header h1 { font-size: 2.2rem; font-weight: 600; }
+        .header p { margin-top: 0.75rem; color: var(--text-secondary); font-size: 1rem; line-height: 1.7; }
+        .header .major-badge {
+            display: inline-block; background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+            border: 1px solid var(--border-hover); color: color-mix(in srgb, var(--accent-primary) 70%, white);
+            padding: 0.5rem 1.4rem; border-radius: var(--radius-button); font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .container { max-width: 1000px; margin: 2.5rem auto; padding: 0 2rem; }
+
+        .filter-section { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 2rem; align-items: center; }
+        .filter-btn {
+            padding: 0.5rem 1.4rem; border-radius: var(--radius-button); border: 1px solid var(--border);
+            background: var(--bg-card); color: var(--text-secondary); cursor: pointer; font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 500;
+        }
+        .filter-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); transform: translateY(-2px); }
+        .filter-btn.active { background: var(--accent-primary); color: white; border-color: var(--accent-primary); box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent); }
+        .filter-label { font-size: 0.9rem; color: var(--text-muted); margin-right: 0.5rem; }
+
+        .course-grid { display: flex; flex-direction: column; gap: 1.5rem; }
+        .course-card {
+            background: var(--bg-card); backdrop-filter: blur(12px);
+            border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.8rem 2.2rem;
+            box-shadow: var(--shadow-soft); cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 6px solid var(--accent-primary);
+            position: relative;
+        }
+        .course-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-medium); border-color: var(--border-hover); }
+        .favorite-btn {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+            padding: 0.3rem 0.6rem;
+        }
+        .favorite-btn:hover {
+            transform: scale(1.25);
+        }
+        .favorite-btn.active {
+            color: var(--accent-secondary);
+        }
+        .course-card.core { border-left-color: var(--accent-primary); }
+        .course-card.foundation { border-left-color: #a78bfa; }
+        .course-card.elective { border-left-color: #34d399; }
+        .course-card.general { border-left-color: #fbbf24; }
+        .semester-badge {
+            font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 0.5rem;
+        }
+        .course-name { font-size: 1.45rem; font-weight: 600; margin: 0.5rem 0 0.4rem; color: var(--text-primary); }
+        .course-desc { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 0.4rem; line-height: 1.6; }
+        .course-tags { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.6rem; }
+        .tag {
+            display: inline-block; padding: 0.3rem 0.9rem;
+            border-radius: var(--radius-button); font-size: 0.8rem; font-weight: 500;
+        }
+        .tag-exam { background: color-mix(in srgb, var(--accent-secondary) 15%, var(--bg-card)); color: var(--accent-secondary); }
+        .tag-core { background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card)); color: color-mix(in srgb, var(--accent-primary) 70%, white); }
+        .tag-foundation { background: rgba(167,139,250,0.15); color: #a78bfa; }
+        .tag-elective { background: rgba(52,211,153,0.15); color: #34d399; }
+        .tag-general { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .tag-water { background: rgba(155,149,144,0.15); color: var(--text-secondary); }
+
+        .back-nav { margin-bottom: 2rem; }
+        .back-nav a { color: var(--accent-primary); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: all 0.2s; }
+        .back-nav a:hover { color: color-mix(in srgb, var(--accent-primary) 70%, white); }
+        .mindmap-panel {
+            background: var(--bg-card); backdrop-filter: blur(16px);
+            border: 1px solid var(--border); border-radius: var(--radius-card);
+            padding: 2.5rem; box-shadow: var(--shadow-soft);
+        }
+        .mindmap-panel h2 { font-size: 2rem; margin-bottom: 1.8rem; color: var(--text-primary); font-weight: 600; }
+        .mindmap details { margin-bottom: 1.2rem; background: var(--bg-glass); border-radius: 1.2rem; padding: 1.2rem 1.5rem; transition: all 0.2s; }
+        .mindmap details:hover { background: var(--bg-card); }
+        .mindmap summary { font-weight: 600; font-size: 1.15rem; cursor: pointer; color: var(--text-primary); }
+        .mindmap ul { margin-top: 0.8rem; padding-left: 1.5rem; color: var(--text-secondary); line-height: 1.8; }
+        .discuss-box {
+            margin-top: 3rem; background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-card));
+            border: 1px solid var(--border-hover); border-radius: var(--radius-card);
+            padding: 2.5rem; text-align: center;
+        }
+        .discuss-btn {
+            background: var(--accent-primary); color: white; font-weight: 600;
+            padding: 0.9rem 2.4rem; border-radius: var(--radius-button); text-decoration: none;
+            display: inline-block; margin-top: 1rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+        }
+        .discuss-btn:hover { background: color-mix(in srgb, var(--accent-primary) 85%, black); transform: translateY(-2px); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent-primary) 40%, transparent); }
+        .footer { text-align: center; color: var(--text-muted); padding: 2.5rem; font-size: 0.9rem; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+            z-index: 100; display: none; justify-content: center; align-items: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .modal-overlay.active { display: flex; }
+            .modal {
+                background: var(--bg-glass); backdrop-filter: blur(24px);
+                border: 1px solid var(--border); border-radius: var(--radius-card);
+                padding: 2.5rem; width: 90%; max-width: 420px;
+                box-shadow: var(--shadow-medium); position: relative;
+                color: var(--text-primary);
+                animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            /* ========== 面试题提示框 ========== */
+            .interview-tag {
+                display: inline-block;
+                background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+                color: white;
+                font-size: 0.75rem;
+                padding: 0.2rem 0.6rem;
+                border-radius: 999px;
+                cursor: pointer;
+                margin-left: 0.5rem;
+                vertical-align: middle;
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+            .interview-tag:hover {
+                transform: scale(1.05);
+                box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 40%, transparent);
+            }
+            /* ========== 知识溯源标签与弹窗 ========== */
+            .trace-tag {
+                 display: inline-block;
+                 background: linear-gradient(135deg, var(--accent-secondary), #f59e0b);
+                 color: #fff;
+                 font-size: 0.75rem;
+                 font-weight: 500;
+                 padding: 0.2rem 0.6rem;
+                 border-radius: 999px;
+                 cursor: pointer;
+                 margin-left: 0.5rem;
+                 vertical-align: middle;
+                 transition: transform 0.2s, box-shadow 0.2s;
+             }
+             .trace-tag:hover {
+                 transform: scale(1.08);
+                 box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+             }
+            .trace-modal-overlay {
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.55); backdrop-filter: blur(12px);
+                z-index: 200; display: none; justify-content: center; align-items: center;
+                animation: fadeIn 0.2s ease-out;
+            }
+            .trace-modal-overlay.active { display: flex; }
+            .trace-modal {
+                background: var(--bg-glass); backdrop-filter: blur(28px);
+                border: 1px solid var(--border); border-radius: var(--radius-card);
+                padding: 1.8rem 2rem; width: 90%; max-width: 460px;
+                box-shadow: var(--shadow-medium); position: relative;
+                color: var(--text-primary);
+                animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .trace-modal-header {
+                display: flex; align-items: center; gap: 0.5rem;
+                margin-bottom: 1.4rem; padding-bottom: 0.8rem;
+                border-bottom: 1px solid var(--border);
+            }
+            .trace-modal-header .trace-icon {
+                font-size: 1.3rem;
+            }
+            .trace-modal-header h3 {
+                margin: 0; font-size: 1.1rem; font-weight: 600;
+                color: var(--accent-secondary);
+            }
+            .trace-chain {
+                display: flex; flex-direction: column; gap: 0;
+                position: relative;
+            }
+            .trace-chain-step {
+                display: flex; align-items: flex-start; gap: 0.7rem;
+                position: relative;
+            }
+            .trace-chain-connector {
+                display: flex; flex-direction: column; align-items: center;
+                min-width: 28px;
+            }
+            .trace-chain-dot {
+                width: 10px; height: 10px; border-radius: 50%;
+                background: var(--accent-secondary); flex-shrink: 0;
+                box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+                z-index: 1;
+            }
+            .trace-chain-dot.start {
+                background: var(--accent-primary);
+                box-shadow: 0 0 10px color-mix(in srgb, var(--accent-primary) 60%, transparent);
+            }
+            .trace-chain-dot.end {
+                background: var(--accent-secondary);
+                box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+            }
+            .trace-chain-line {
+                width: 2px; flex: 1; min-height: 24px;
+                background: linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary));
+                opacity: 0.5;
+            }
+            .trace-chain-label {
+                background: color-mix(in srgb, var(--bg-card) 80%, var(--bg-glass));
+                border: 1px solid var(--border);
+                border-radius: 0.7rem;
+                padding: 0.5rem 0.8rem;
+                font-size: 0.85rem;
+                color: var(--text-primary);
+                flex: 1;
+                margin-bottom: 0.3rem;
+                transition: all 0.2s;
+            }
+            .trace-chain-label.current {
+                border-color: var(--accent-primary);
+                background: color-mix(in srgb, var(--accent-primary) 11%, var(--bg-glass));
+                font-weight: 600;
+            }
+            .trace-chain-label.end-label {
+                border-color: var(--accent-secondary);
+                background: color-mix(in srgb, var(--accent-secondary) 11%, var(--bg-glass));
+                font-weight: 600;
+                color: var(--accent-secondary);
+            }
+            .trace-modal-close {
+                position: absolute; top: 0.8rem; right: 1.2rem;
+                background: none; border: none;
+                color: var(--text-muted); font-size: 1.5rem;
+                cursor: pointer; transition: color 0.2s; z-index: 1;
+            }
+            .trace-modal-close:hover { color: var(--text-primary); }
+            .trace-modal-footer {
+                margin-top: 1.2rem; padding-top: 0.8rem;
+                border-top: 1px solid var(--border);
+                text-align: center; font-size: 0.8rem;
+                color: var(--text-muted);
+            }
+            .trace-modal-footer strong {
+                color: var(--accent-secondary);
+            }
+            .deep-learn-btn {
+                display: inline-block;
+                background: color-mix(in srgb, var(--accent-secondary) 18%, var(--bg-glass));
+                border: 1px solid color-mix(in srgb, var(--accent-secondary) 30%, transparent);
+                color: var(--accent-secondary);
+                font-size: 0.78rem;
+                font-weight: 500;
+                padding: 0.25rem 0.75rem;
+                border-radius: 999px;
+                cursor: pointer;
+                margin-left: 0.5rem;
+                vertical-align: middle;
+                text-decoration: none;
+                transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .deep-learn-btn:hover {
+                background: var(--accent-secondary);
+                color: #fff;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-secondary) 35%, transparent);
+            }
+            .aimaike-btn {
+                display: inline-block;
+                background: color-mix(in srgb, var(--accent-purple) 18%, var(--bg-glass));
+                border: 1px solid color-mix(in srgb, var(--accent-purple) 30%, transparent);
+                color: var(--accent-purple);
+                font-size: 0.78rem;
+                font-weight: 500;
+                padding: 0.25rem 0.75rem;
+                border-radius: 999px;
+                cursor: pointer;
+                margin-left: 0.5rem;
+                vertical-align: middle;
+                text-decoration: none;
+                transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .aimaike-btn:hover {
+                background: var(--accent-purple);
+                color: #fff;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-purple) 35%, transparent);
+            }
+            .interview-modal-overlay {
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+                z-index: 100; display: none; justify-content: center; align-items: center;
+                animation: fadeIn 0.2s ease-out;
+            }
+            .interview-modal-overlay.active { display: flex; }
+            .interview-modal {
+                background: var(--bg-glass); backdrop-filter: blur(24px);
+                border: 1px solid var(--border); border-radius: var(--radius-card);
+                padding: 2rem; width: 90%; max-width: 500px;
+                box-shadow: var(--shadow-medium); position: relative;
+                color: var(--text-primary);
+                animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .interview-modal h3 {
+                margin-bottom: 1rem;
+                color: var(--accent-primary);
+                font-size: 1.2rem;
+            }
+            .interview-modal p {
+                color: var(--text-secondary);
+                line-height: 1.8;
+            }
+            .interview-modal-close {
+                position: absolute; top: 0.8rem; right: 1.2rem;
+                background: none; border: none;
+                color: var(--text-muted); font-size: 1.5rem;
+                cursor: pointer; transition: color 0.2s;
+            }
+            .interview-modal-close:hover { color: var(--text-primary); }
+            /* ===== OpenMAIC AI课程弹窗 ===== */
+            .aimaike-modal-overlay {
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.55); backdrop-filter: blur(12px);
+                z-index: 200; display: none; justify-content: center; align-items: center;
+            }
+            .aimaike-modal-overlay.active { display: flex; }
+            .aimaike-modal {
+                background: var(--bg-glass); backdrop-filter: blur(28px);
+                border: 1px solid color-mix(in srgb, var(--accent-purple) 25%, transparent);
+                border-radius: 1.2rem; padding: 1.8rem 2rem; width: 92%; max-width: 640px;
+                max-height: 85vh; overflow-y: auto;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px color-mix(in srgb, var(--accent-purple) 10%, transparent);
+                position: relative; color: var(--text-primary);
+            }
+            .aimaike-modal h3 {
+                font-size: 1.15rem; color: var(--accent-purple);
+                margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+            }
+            .aimaike-modal-close {
+                position: absolute; top: 0.8rem; right: 1rem;
+                background: none; border: none; color: var(--text-muted);
+                font-size: 1.4rem; cursor: pointer; transition: color 0.2s;
+            }
+            .aimaike-modal-close:hover { color: var(--text-primary); }
+            .aimaike-prompt-preview {
+                background: rgba(15,17,25,0.85); border: 1px solid rgba(139,92,246,0.2);
+                border-radius: 0.8rem; padding: 1.2rem; max-height: 350px; overflow-y: auto;
+                font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+                font-size: 0.78rem; line-height: 1.7; color: #c9d1d9;
+                white-space: pre-wrap; word-break: break-word;
+                user-select: text; margin-bottom: 1rem;
+            }
+            .aimaike-actions {
+                display: flex; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 0.8rem;
+            }
+            .aimaike-copy-btn, .aimaike-open-btn {
+                padding: 0.55rem 1.2rem; border-radius: 999px; font-size: 0.85rem;
+                font-weight: 600; cursor: pointer; transition: all 0.25s;
+                border: none; font-family: inherit;
+            }
+            .aimaike-copy-btn {
+                background: color-mix(in srgb, var(--accent-green) 15%, var(--bg-glass));
+                border: 1px solid color-mix(in srgb, var(--accent-green) 30%, transparent);
+                color: var(--accent-green);
+            }
+            .aimaike-copy-btn:hover {
+                background: var(--accent-green); color: #fff;
+                box-shadow: 0 4px 14px rgba(52,211,153,0.3);
+            }
+            .aimaike-open-btn {
+                background: color-mix(in srgb, var(--accent-purple) 15%, var(--bg-glass));
+                border: 1px solid color-mix(in srgb, var(--accent-purple) 30%, transparent);
+                color: var(--accent-purple);
+            }
+            .aimaike-open-btn:hover {
+                background: var(--accent-purple); color: #fff;
+                box-shadow: 0 4px 14px rgba(139,92,246,0.3);
+            }
+            .aimaike-hint {
+                font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;
+                padding: 0.6rem 0.8rem; background: color-mix(in srgb, var(--accent-yellow) 5%, var(--bg-glass));
+                border-radius: 0.6rem; border-left: 3px solid rgba(245,158,11,0.5);
+            }
+        .modal h2 { text-align: center; margin-bottom: 1.8rem; font-weight: 600; }
+        .modal .major-list { display: flex; flex-direction: column; gap: 0.8rem; }
+        .modal .major-option {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 1.2rem; padding: 1rem 1.2rem; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal .major-option:hover { background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card)); border-color: var(--accent-primary); transform: translateY(-2px); }
+        .modal .major-option.selected { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 20%, var(--bg-card)); }
+        .modal .close-btn {
+            position: absolute; top: 1rem; right: 1.4rem; background: none;
+            border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .modal .close-btn:hover { color: var(--text-primary); }
+        
+        /* 登录弹窗专用 */
+        .login-tabs { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.8rem; }
+        .login-tab { cursor: pointer; padding-bottom: 0.4rem; border-bottom: 2px solid transparent; color: var(--text-secondary); transition: all 0.3s; font-weight: 500; }
+        .login-tab.active { color: var(--accent-primary); border-bottom-color: var(--accent-primary); }
+        .input-group { position: relative; margin-bottom: 1.2rem; }
+        .input-group input { width: 100%; padding: 0.9rem 1.2rem; border-radius: var(--radius-input); border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); font-size: 0.95rem; outline: none; transition: all 0.3s; }
+        .input-group input:focus { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-card)); }
+        .sms-row { display: flex; gap: 0.6rem; }
+        .sms-row input { flex: 1; }
+        .sms-send-btn { background: var(--accent-primary); border: none; color: white; padding: 0 1.2rem; border-radius: var(--radius-button); font-weight: 500; cursor: pointer; font-size: 0.9rem; white-space: nowrap; transition: all 0.3s; }
+        .sms-send-btn:hover { background: color-mix(in srgb, var(--accent-primary) 85%, black); }
+        .sms-send-btn:disabled { background: var(--text-muted); cursor: not-allowed; }
+        .submit-btn { width: 100%; padding: 0.9rem; border-radius: var(--radius-button); background: var(--accent-primary); color: white; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 0.6rem; transition: all 0.3s; box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent); }
+        .submit-btn:hover { background: color-mix(in srgb, var(--accent-primary) 85%, black); transform: translateY(-2px); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent-primary) 40%, transparent); }
+        .submit-btn:disabled { background: var(--text-muted); cursor: not-allowed; box-shadow: none; }
+        .other-login { margin-top: 1.8rem; text-align: center; }
+        .other-login p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+        .social-icons { display: flex; justify-content: center; gap: 1.5rem; }
+        .social-icon { width: 48px; height: 48px; border-radius: var(--radius-button); background: var(--bg-glass); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s; }
+        .social-icon:hover { background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card)); transform: scale(1.05); }
+        
+        /* 拼图验证 */
+        .puzzle-container {
+            position: relative; height: 130px; margin: 1.2rem 0;
+            background: var(--bg-card); border-radius: 1.2rem;
+            overflow: hidden; user-select: none;
+        }
+        .puzzle-canvas { width: 100%; height: 100%; }
+        .puzzle-slider-box {
+            position: relative; height: 48px; margin-top: 0.6rem;
+            background: var(--bg-card); border-radius: var(--radius-button);
+            display: flex; align-items: center;
+        }
+        .puzzle-slider {
+            position: absolute; left: 0; top: 0; height: 100%;
+            width: 54px; background: var(--accent-primary); border-radius: var(--radius-button);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.3rem; cursor: grab; z-index: 2;
+            transition: background 0.2s;
+        }
+        .puzzle-slider:hover { background: color-mix(in srgb, var(--accent-primary) 85%, black); }
+        .puzzle-track { width: 100%; height: 100%; border-radius: var(--radius-button); background: var(--bg-card); }
+        .sms-hint { font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-bottom: 0.6rem; }
+
+        /* 动画关键帧 */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 1.5rem; }
+            .nav-links { gap: 1.2rem; }
+            .header { padding: 2.5rem 1.5rem; }
+            .header h1 { font-size: 1.8rem; }
+            .course-card { padding: 1.5rem; }
+            .container { padding: 0 1.5rem; }
+        }
+    /* ========== 交互式思维导图模态框 ========== */
+    .im-modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:200;display:none;justify-content:center;align-items:center;animation:fadeIn 0.25s ease-out;}
+    .im-modal-overlay.active{display:flex;}
+    .im-modal{display:flex;flex-direction:column;width:96vw;height:92vh;background:var(--bg-glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:0 24px 80px rgba(0,0,0,0.4);overflow:hidden;animation:slideUp 0.35s cubic-bezier(0.4,0,0.2,1);}
+    .im-body-row{display:flex;flex:1;min-height:0;overflow:hidden;}
+    .im-canvas-area{flex:1;position:relative;overflow:hidden;background:color-mix(in srgb,var(--bg-card) 60%,var(--bg-glass));cursor:grab;min-width:0;min-height:0;}
+    .im-canvas-area:active{cursor:grabbing;}
+    .im-canvas-area svg{width:100%;height:100%;display:block;}
+    .im-canvas-area .im-node-group{cursor:pointer;}
+    .im-canvas-area .im-node-bg{fill:var(--bg-glass);stroke:color-mix(in srgb,var(--accent-primary) 35%,transparent);stroke-width:1.5;rx:10;ry:10;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.15));transition:all 0.25s;}
+    .im-canvas-area .im-node-bg.has-note{stroke:color-mix(in srgb,var(--accent-warm) 55%,transparent);stroke-width:2;}
+    .im-canvas-area .im-node-group:hover .im-node-bg{fill:color-mix(in srgb,var(--accent-primary) 12%,var(--bg-glass));stroke:var(--accent-primary);stroke-width:2;filter:drop-shadow(0 4px 16px color-mix(in srgb,var(--accent-primary) 25%,transparent));}
+    .im-canvas-area .im-node-group.selected .im-node-bg{fill:color-mix(in srgb,var(--accent-primary) 18%,var(--bg-glass));stroke:var(--accent-primary);stroke-width:2.5;filter:drop-shadow(0 4px 20px color-mix(in srgb,var(--accent-primary) 35%,transparent));}
+    .im-canvas-area .im-node-text{fill:var(--text-primary);font-size:13px;font-weight:500;font-family:inherit;pointer-events:none;user-select:none;}
+    .im-canvas-area .im-node-text.root-text{font-size:16px;font-weight:700;fill:var(--accent-primary);}
+    .im-canvas-area .im-edge{stroke:color-mix(in srgb,var(--accent-primary) 22%,transparent);stroke-width:2;fill:none;stroke-linecap:round;}
+    .im-canvas-area .im-toggle-btn circle{fill:var(--bg-glass);stroke:color-mix(in srgb,var(--accent-primary) 45%,transparent);stroke-width:1.8;transition:all 0.2s;}
+    .im-canvas-area .im-toggle-btn:hover circle{fill:var(--accent-primary);stroke:var(--accent-primary);}
+    .im-canvas-area .im-toggle-btn text{fill:var(--text-secondary);font-size:12px;font-weight:700;pointer-events:none;user-select:none;}
+    .im-canvas-area .im-toggle-btn:hover text{fill:#fff;}
+    .im-canvas-area .im-add-btn circle{fill:color-mix(in srgb,var(--accent-secondary) 20%,var(--bg-glass));stroke:color-mix(in srgb,var(--accent-secondary) 40%,transparent);stroke-width:1.5;transition:all 0.2s;}
+    .im-canvas-area .im-add-btn:hover circle{fill:var(--accent-secondary);stroke:var(--accent-secondary);}
+    .im-canvas-area .im-add-btn text{fill:var(--accent-secondary);font-size:14px;font-weight:700;pointer-events:none;user-select:none;}
+    .im-canvas-area .im-add-btn:hover text{fill:#fff;}
+    .im-detail-panel{width:340px;background:color-mix(in srgb,var(--bg-card) 70%,var(--bg-glass));border-left:1px solid var(--border);padding:1.5rem;display:flex;flex-direction:column;gap:1rem;overflow-y:auto;flex-shrink:0;}
+    .im-detail-panel h3{font-size:1.15rem;font-weight:700;color:var(--accent-primary);margin:0;}
+    .im-detail-panel .im-detail-label{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.3rem;}
+    .im-detail-panel .im-detail-text{font-size:0.88rem;color:var(--text-secondary);line-height:1.6;background:color-mix(in srgb,var(--bg-glass) 50%,transparent);border-radius:0.8rem;padding:0.7rem 0.9rem;}
+    .im-detail-panel .im-interview-tag{display:inline-block;background:linear-gradient(135deg,var(--accent-warm),#f59e0b);color:#fff;font-size:0.72rem;padding:0.15rem 0.55rem;border-radius:999px;font-weight:600;}
+    .im-detail-panel textarea{width:100%;min-height:100px;background:var(--bg-glass);border:1px solid var(--border);border-radius:0.8rem;padding:0.7rem 0.9rem;color:var(--text-primary);font-size:0.85rem;font-family:inherit;resize:vertical;outline:none;transition:border-color 0.3s;}
+    .im-detail-panel textarea:focus{border-color:var(--accent-primary);}
+    .im-detail-panel .im-btn{display:inline-flex;align-items:center;gap:0.35rem;padding:0.55rem 1rem;border:none;border-radius:999px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.25s;font-family:inherit;}
+    .im-detail-panel .im-btn-save{background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));color:#fff;}
+    .im-detail-panel .im-btn-save:hover{transform:translateY(-1px);box-shadow:0 4px 16px color-mix(in srgb,var(--accent-primary) 40%,transparent);}
+    .im-detail-panel .im-btn-delete{background:color-mix(in srgb,#ef4444 15%,transparent);color:#ef4444;border:1px solid color-mix(in srgb,#ef4444 25%,transparent);}
+    .im-detail-panel .im-btn-delete:hover{background:color-mix(in srgb,#ef4444 25%,transparent);}
+    .im-detail-panel .im-go-learn{display:inline-flex;align-items:center;gap:0.35rem;padding:0.5rem 0.9rem;background:color-mix(in srgb,var(--accent-secondary) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent-secondary) 25%,transparent);border-radius:999px;color:var(--accent-secondary);font-size:0.78rem;font-weight:600;text-decoration:none;cursor:pointer;transition:all 0.25s;}
+    .im-detail-panel .im-go-learn:hover{background:color-mix(in srgb,var(--accent-secondary) 28%,transparent);transform:translateY(-1px);}
+    .im-header-bar{display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:56px;background:color-mix(in srgb,var(--bg-card) 50%,var(--bg-glass));border-bottom:1px solid var(--border);flex-shrink:0;}
+    .im-header-bar h2{font-size:1.15rem;font-weight:700;color:var(--text-primary);margin:0;display:flex;align-items:center;gap:0.5rem;}
+    .im-header-actions{display:flex;gap:0.5rem;}
+    .im-header-btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.45rem 0.9rem;border-radius:999px;font-size:0.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg-glass);color:var(--text-secondary);transition:all 0.25s;font-family:inherit;}
+    .im-header-btn:hover{background:color-mix(in srgb,var(--accent-primary) 12%,var(--bg-glass));border-color:var(--accent-primary);color:var(--accent-primary);}
+    .im-header-btn.im-close-btn{background:color-mix(in srgb,#ef4444 10%,transparent);border-color:color-mix(in srgb,#ef4444 20%,transparent);color:#ef4444;}
+    .im-header-btn.im-close-btn:hover{background:color-mix(in srgb,#ef4444 20%,transparent);}
+    .im-header-btn.im-reset-btn{background:color-mix(in srgb,#f59e0b 10%,transparent);border-color:color-mix(in srgb,#f59e0b 20%,transparent);color:#f59e0b;}
+    .im-header-btn.im-reset-btn:hover{background:color-mix(in srgb,#f59e0b 20%,transparent);}
+    /* 右键菜单 */
+    .im-context-menu{position:fixed;z-index:300;background:var(--bg-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:1rem;padding:0.4rem;min-width:160px;box-shadow:0 12px 40px rgba(0,0,0,0.3);display:none;animation:fadeIn 0.15s ease-out;}
+    .im-context-menu .im-menu-item{display:flex;align-items:center;gap:0.5rem;padding:0.55rem 0.9rem;border-radius:0.6rem;font-size:0.82rem;color:var(--text-primary);cursor:pointer;transition:all 0.15s;font-weight:500;}
+    .im-context-menu .im-menu-item:hover{background:color-mix(in srgb,var(--accent-primary) 15%,var(--bg-glass));}
+    .im-context-menu .im-menu-item.danger{color:#ef4444;}
+    .im-context-menu .im-menu-item.danger:hover{background:color-mix(in srgb,#ef4444 15%,transparent);}
+    .im-context-menu .im-menu-divider{height:1px;background:var(--border);margin:0.3rem 0.6rem;}
+    /* 入口按钮 */
+    .im-entry-btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1.1rem;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));color:#fff;border:none;border-radius:999px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);margin-left:1rem;vertical-align:middle;box-shadow:0 4px 16px color-mix(in srgb,var(--accent-primary) 35%,transparent);}
+    .im-entry-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px color-mix(in srgb,var(--accent-primary) 50%,transparent);}
+    /* 空态提示 */
+    .im-empty-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--text-muted);pointer-events:none;user-select:none;}
+    .im-empty-hint span{font-size:3rem;display:block;margin-bottom:0.5rem;}
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a href="home.html" class="logo" id="logoLink">
+            <div class="logo-icon">🎓</div>
+            学途导航
+        </a>
+        <div class="nav-links">
+            <a href="home.html" id="navHome" data-i18n="nav_home">首页</a>
+            <button class="major-selector" id="majorSelectorBtn" data-i18n="major_selector">💻 专业 ▾</button>
+            <a href="index.html" class="active" id="navCourses" data-i18n="nav_courses">课程</a>
+            <a href="career.html" id="navCareer" data-i18n="nav_career">职业</a>
+            <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss">讨论区</a>
+            <a href="chat.html" id="navChat" data-i18n="nav_chat">聊天室</a>
+            <a href="profile.html" id="navProfile" data-i18n="nav_profile">个人中心</a>
+        </div>
+        <div class="lang-switcher">
+            <button class="lang-btn" id="langBtn">🌐</button>
+            <div class="lang-dropdown" id="langDropdown">
+                <div class="lang-option active" data-lang="zh">
+                    <span class="lang-icon">🇨🇳</span>
+                    <span class="lang-label" data-i18n="lang_zh">中文</span>
+                </div>
+                <div class="lang-option" data-lang="en">
+                    <span class="lang-icon">🇺🇸</span>
+                    <span class="lang-label" data-i18n="lang_en">English</span>
+                </div>
+            </div>
+        </div>
+        <div class="theme-switcher">
+            <button class="theme-btn" id="themeBtn">🎨</button>
+            <div class="theme-dropdown" id="themeDropdown">
+                <div class="theme-option active" data-theme="warm-dark">
+                    <span class="theme-icon"></span>
+                    <span class="theme-label" 🌙data-i18n="theme_warm_dark">浅深色</span>
+                </div>
+                <div class="theme-option" data-theme="light">
+                    <span class="theme-icon">☀️</span>
+                    <span class="theme-label" data-i18n="theme_light">浅色</span>
+                </div>
+                <div class="theme-option" data-theme="dark">
+                    <span class="theme-icon">⚡</span>
+                    <span class="theme-label" data-i18n="theme_dark">深色</span>
+                </div>
+            </div>
+        </div>
+        <div class="user-area" id="userArea"></div>
+    </div>
+
+    <div class="modal-overlay" id="majorModal">
+        <div class="modal">
+            <button class="close-btn" id="closeMajorModalBtn">✕</button>
+            <h2>选择专业</h2>
+            <div class="major-list" id="majorList"></div>
+        </div>
+    </div>
+    
+    <!-- 登录弹窗 -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="close-btn" id="closeLoginModal">✕</button>
+            <h2>登录</h2>
+            <div class="login-tabs">
+                <span class="login-tab active" data-tab="sms">手机号登录</span>
+                <span class="login-tab" data-tab="password">密码登录</span>
+            </div>
+            <div id="smsForm">
+                <div class="sms-hint">⚠️ 当前为模拟环境，真实短信需接入后端服务</div>
+                <div class="input-group"><input type="tel" id="phoneInput" placeholder="手机号"></div>
+                <div class="input-group sms-row">
+                    <input type="text" id="smsCodeInput" placeholder="短信验证码">
+                    <button class="sms-send-btn" id="sendSmsBtn">获取验证码</button>
+                </div>
+            </div>
+            <div id="passwordForm" style="display:none;">
+                <div class="input-group"><input type="text" id="userInput" placeholder="手机号/邮箱/用户名"></div>
+                <div class="input-group">
+                    <input type="password" id="passwordInput" placeholder="密码">
+                    <span class="toggle-password" id="togglePassword" style="position:absolute; right:1rem; top:50%; transform:translateY(-50%); cursor:pointer;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </span>
+                </div>
+            </div>
+            <!-- 拼图验证 -->
+            <div class="puzzle-container" id="puzzleBox">
+                <canvas id="puzzleCanvas" class="puzzle-canvas"></canvas>
+            </div>
+            <div class="puzzle-slider-box" id="puzzleSliderBox">
+                <div class="puzzle-track"></div>
+                <div class="puzzle-slider" id="puzzleSlider">→</div>
+            </div>
+            <button class="submit-btn" id="loginSubmitBtn" disabled>登录</button>
+            <div class="other-login">
+                <p>其他登录方式</p>
+                <div class="social-icons">
+                    <div class="social-icon" id="emailLogin" title="邮箱登录">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div class="social-icon" id="wechatLogin" title="微信登录">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M15.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M12 2C6.48 2 2 6.48 2 12c0 2.5 1.02 4.77 2.67 6.39l-.67 3.61 3.89-2.13c.98.27 2.02.42 3.11.42 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+                    </div>
+                    <div class="social-icon" id="qqLogin" title="QQ登录">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><ellipse cx="8.5" cy="9.5" rx="1.5" ry="2"/><ellipse cx="15.5" cy="9.5" rx="1.5" ry="2"/><path d="M8 13c0 0 1.5 3 4 3s4-3 4-3"/></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- 面试题提示框 -->
+        <div class="interview-modal-overlay" id="interviewModal">
+            <div class="interview-modal">
+                <button class="interview-modal-close" id="closeInterviewModal">✕</button>
+                <h3>📝 典例题</h3>
+                <p id="interviewQuestion"></p>
+            </div>
+        </div>
+
+        <!-- AI课程弹窗 -->
+        <div class="modal-overlay" id="aiCourseModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(10px); z-index:100; justify-content:center; align-items:center;">
+          <div class="modal" style="background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-card); padding:2rem; width:90%; max-width:600px; max-height:80vh; overflow-y:auto; box-shadow:var(--shadow-medium); position:relative; color:var(--text-primary);">
+            <button id="closeAiCourseModal" style="position:absolute; top:1rem; right:1.2rem; background:none; border:none; color:var(--text-secondary); font-size:1.5rem; cursor:pointer;">✕</button>
+            <h3 id="aiCourseTitle" style="margin-bottom:1rem;">🎓 AI课程</h3>
+            <div id="aiCoursePrompt" style="background:var(--bg-card); border:1px solid var(--border); border-radius:1rem; padding:1rem; font-family:monospace; font-size:0.85rem; max-height:300px; overflow-y:auto; white-space:pre-wrap; color:var(--text-primary); margin-bottom:1rem;"></div>
+            <button id="copyAiPrompt" style="background:var(--accent-primary); color:white; border:none; padding:0.6rem 1.5rem; border-radius:var(--radius-button); font-weight:600; cursor:pointer; margin-right:0.5rem;">📋 一键复制</button>
+            <a id="openOpenmaicBtn" href="https://open.maic.chat/" target="_blank" style="background:#7c3aed; color:white; border:none; padding:0.6rem 1.5rem; border-radius:var(--radius-button); font-weight:600; text-decoration:none; display:inline-block;">🚀 打开OpenMAIC</a>
+            <p style="color:var(--text-muted); font-size:0.8rem; margin-top:0.8rem;">复制上方提示词 → 粘贴到OpenMAIC输入框 → 点击生成，即可获得一节完整的AI互动课程。</p>
+          </div>
+        </div>
+
+        <!-- 知识溯源弹窗 -->
+        <div class="trace-modal-overlay" id="traceModal">
+            <div class="trace-modal">
+                <button class="trace-modal-close" id="closeTraceModal">✕</button>
+                <div class="trace-modal-header">
+                    <span class="trace-icon">🔗</span>
+                    <h3 id="traceModalTitle">知识溯源</h3>
+                </div>
+                <div class="trace-chain" id="traceChainContent"></div>
+                <div class="trace-modal-footer">
+                    知识体系的每⼀步，最终都会<strong>通向未来</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="header">
+        <h1>📘 计算机科学与技术 · 课程体系</h1>
+        <p id="majorDescription">大部分学校课程</p>
+        <div class="major-badge">💻 计算机科学与技术</div>
+    </div>
+
+    <div class="container">
+        <div class="filter-section">
+            <span class="filter-label">筛选：</span>
+            <button class="filter-btn active" data-filter="all">全部课程</button>
+            <button class="filter-btn" data-filter="core">专业必修</button>
+            <button class="filter-btn" data-filter="foundation">学科基础</button>
+            <button class="filter-btn" data-filter="elective">专业选修</button>
+            <button class="filter-btn" data-filter="general">通识必修</button>
+            <button class="filter-btn" data-filter="favorite">❤️ 收藏课程</button>
+        </div>
+        <div id="app"></div>
+    </div>
+
+    <div class="footer">© 学途导航 · 课程体系持续更新 </div>
+
+    <script src="js/courses.js"></script>
+    <script src="js/mindmaps.js"></script>
+    <script src="js/knowledge.js"></script>
+    <script src="js/prompts.js"></script>
+    <script>
+        (function() {
+            // ========== 主题系统 ==========
+            const THEME_KEY = 'cs_platform_theme';
+            const DEFAULT_THEME = 'warm-dark';
+
+            function getTheme() {
+                return localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+            }
+
+            function setTheme(themeName) {
+                localStorage.setItem(THEME_KEY, themeName);
+                applyTheme(themeName);
+                updateThemeUI(themeName);
+            }
+
+            function applyTheme(themeName) {
+                const html = document.documentElement;
+                if (themeName === 'warm-dark') {
+                    html.removeAttribute('data-theme');
+                } else {
+                    html.setAttribute('data-theme', themeName);
+                }
+            }
+
+            function updateThemeUI(themeName) {
+                document.querySelectorAll('.theme-option').forEach(opt => {
+                    opt.classList.toggle('active', opt.dataset.theme === themeName);
+                });
+                const themeBtn = document.getElementById('themeBtn');
+                const icons = { 'warm-dark': '🎨', 'light': '☀️', 'dark': '⚡' };
+                themeBtn.textContent = icons[themeName] || '🎨';
+            }
+
+            // ========== 线性代数 AI课程提示词 ==========
+
+            // 主题切换事件
+            const themeBtn = document.getElementById('themeBtn');
+            const themeDropdown = document.getElementById('themeDropdown');
+
+            themeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                themeDropdown.classList.toggle('active');
+            });
+
+            document.querySelectorAll('.theme-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    setTheme(opt.dataset.theme);
+                    themeDropdown.classList.remove('active');
+                });
+            });
+
+            document.addEventListener('click', () => {
+                themeDropdown.classList.remove('active');
+            });
+
+            // ========== 专业数据 ==========
+            const majors = [
+                { id: 'cs', name: '计算机科学与技术', icon: '💻', available: true },
+                { id: 'ds', name: '数据科学', icon: '📊', available: false },
+                { id: 'ee', name: '电子信息', icon: '🔬', available: false }
+            ];
+
+            function getCurrentMajor() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('major') || 'cs';
+            }
+            function setMajor(majorId) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('major', majorId);
+                window.location.href = url.toString();
+            }
+            function getMajorUrl(path, extraParams = {}) {
+                const url = new URL(path, window.location.origin);
+                url.searchParams.set('major', getCurrentMajor());
+                for (const [key, value] of Object.entries(extraParams)) {
+                    url.searchParams.set(key, value);
+                }
+                return url.pathname + url.search;
+            }
+            function updateLinks() {
+                const major = getCurrentMajor();
+                document.getElementById('logoLink').href = getMajorUrl('home.html');
+                document.getElementById('navHome').href = getMajorUrl('home.html');
+                document.getElementById('navCourses').href = getMajorUrl('index.html');
+                document.getElementById('navCareer').href = getMajorUrl('career.html');
+                document.getElementById('navDiscuss').href = getMajorUrl('discussion.html');
+                document.getElementById('navChat').href = getMajorUrl('chat.html');
+                document.getElementById('navProfile').href = getMajorUrl('profile.html');
+            }
+// ========== 从后端加载课程数据 ==========
+
+function getCourseTypeDefault(courseId, category) {
+    var map = {
+        'datastruct': 'theory-heavy', 'comporg': 'theory-heavy', 'os': 'theory-heavy',
+        'network': 'theory-heavy', 'compiler': 'theory-heavy', 'digitlogic': 'theory-heavy',
+        'csintro': 'code-heavy', 'clang': 'code-heavy', 'oop': 'code-heavy',
+        'algorithm': 'code-heavy', 'softeng': 'code-heavy', 'database': 'code-heavy',
+        'capstone': 'code-heavy', 'linux': 'code-heavy', 'webdev': 'code-heavy',
+        'aiintro': 'code-heavy', 'bigdata': 'code-heavy', 'embedded': 'code-heavy',
+        'nettech': 'code-heavy', 'netsec': 'code-heavy', 'netinteg': 'code-heavy',
+        'webmgt': 'code-heavy', 'cloud': 'code-heavy', 'javaprog': 'code-heavy',
+        'mobiledev': 'code-heavy', 'largedb': 'code-heavy', 'newtech': 'code-heavy',
+        'math1': 'math-heavy', 'math2': 'math-heavy', 'linalg': 'math-heavy',
+        'discrete': 'math-heavy', 'prob': 'math-heavy', 'phys1': 'math-heavy', 'phys2': 'math-heavy',
+        'eng1': 'light', 'eng2': 'light', 'moral': 'light', 'military': 'light',
+        'history': 'light', 'marx': 'light', 'mao': 'light', 'careerplan': 'light',
+        'proeng': 'light', 'sport1': 'light', 'sport2': 'light', 'sport3': 'light', 'sport4': 'light'
+    };
+    if (map[courseId]) return map[courseId];
+    if (category === 'foundation') return 'math-heavy';
+    if (category === 'core') return 'theory-heavy';
+    if (category === 'elective') return 'code-heavy';
+    return 'light';
+}
+
+const courseTypeLabels = {
+    'theory-heavy': { label: '理论核心', icon: '🧠', color: '#7c5ce7', desc: '以概念理解和理论推导为主，重在建立知识体系' },
+    'code-heavy': { label: '编程实战', icon: '💻', color: '#34d399', desc: '以代码练习和项目实践为主，重在动手能力' },
+    'math-heavy': { label: '数理基础', icon: '📐', color: '#f59e0b', desc: '以公式推导和计算为主，重在数理思维' },
+    'light': { label: '通识素养', icon: '📖', color: '#94a3b8', desc: '以素养拓展和知识了解为主，重在广度' }
+};
+
+async function loadCourses() {
+  try {
+    const response = await fetch('http://localhost:3000/api/courses');
+    if (!response.ok) throw new Error('后端响应失败');
+    const rawData = await response.json();
+    allCourses = rawData.map(course => ({
+      id: course.id,
+      name: course.name,
+      semester: course.semester,
+      category: course.category,
+      tags: course.tags || [],
+      desc: course.desc || course.description || '课程描述',
+      courseType: course.courseType || getCourseTypeDefault(course.id, course.category)
+    }));
+    console.log('✅ 课程数据已从后端加载，共', allCourses.length, '门');
+  } catch (error) {
+    console.warn('⚠️ 后端未连接，使用本地静态数据', error);
+    // allCourses 已由 js/courses.js 初始化
+  }
+  // 数据加载完成后，初始化页面
+  initPage();
+}
+           
+
+            // ========== 面试题提示框功能 ==========
+            function openInterviewModal(question) {
+                const modal = document.getElementById('interviewModal');
+                const questionEl = document.getElementById('interviewQuestion');
+                questionEl.textContent = question;
+                modal.classList.add('active');
+            }
+
+            window.openInterviewModal = openInterviewModal;
+
+            function closeInterviewModal() {
+                const modal = document.getElementById('interviewModal');
+                modal.classList.remove('active');
+            }
+
+            // ========== OpenMAIC AI课程弹窗功能 ==========
+            // ========== AI课程弹窗逻辑 ==========
+            const aiCourseModal = document.getElementById('aiCourseModal');
+            const closeAiCourseModalBtn = document.getElementById('closeAiCourseModal');
+            const aiCourseTitle = document.getElementById('aiCourseTitle');
+            const aiCoursePrompt = document.getElementById('aiCoursePrompt');
+            const copyAiPromptBtn = document.getElementById('copyAiPrompt');
+
+            function getOpenmaicPrompt(topicId) {
+                return openmaicPrompts[topicId] 
+                    || (typeof linalgOpenmaicPrompts !== 'undefined' && linalgOpenmaicPrompts[topicId]) 
+                    || (typeof probOpenmaicPrompts !== 'undefined' && probOpenmaicPrompts[topicId])
+                    || (typeof comporgOpenmaicPrompts !== 'undefined' && comporgOpenmaicPrompts[topicId])
+                    || (typeof osOpenmaicPrompts !== 'undefined' && osOpenmaicPrompts[topicId])
+                    || (typeof dbOpenmaicPrompts !== 'undefined' && dbOpenmaicPrompts[topicId])
+                    || (typeof softengOpenmaicPrompts !== 'undefined' && softengOpenmaicPrompts[topicId]);
+            }
+
+            function openAiCourseModal(topicId, topicName) {
+                const promptData = getOpenmaicPrompt(topicId);
+                if (!promptData) return;
+                aiCourseTitle.textContent = '🎓 AI课程 · ' + topicName;
+                aiCoursePrompt.textContent = promptData.openmaicPrompt;
+                aiCourseModal.style.display = 'flex';
+            }
+
+            window.openAiCourseModal = openAiCourseModal;
+
+            closeAiCourseModalBtn.addEventListener('click', function() {
+                aiCourseModal.style.display = 'none';
+            });
+
+            aiCourseModal.addEventListener('click', function(e) {
+                if (e.target === aiCourseModal) aiCourseModal.style.display = 'none';
+            });
+
+            copyAiPromptBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(aiCoursePrompt.textContent).then(function() {
+                    copyAiPromptBtn.textContent = '✅ 已复制';
+                    setTimeout(function() { copyAiPromptBtn.textContent = '📋 一键复制'; }, 2000);
+                });
+            });
+
+            // ========== OpenMAIC 提示词数据 ==========
+            // ========== 知识溯源弹窗功能 ==========
+            function openTraceModal(traceId) {
+                const modal = document.getElementById('traceModal');
+                const titleEl = document.getElementById('traceModalTitle');
+                const chainEl = document.getElementById('traceChainContent');
+                if (typeof knowledgeTraceData === 'undefined') return;
+                const data = knowledgeTraceData[traceId];
+                if (!data) return;
+                titleEl.textContent = '🔗 ' + data.title;
+                var html = '';
+                data.chain.forEach(function(step, i) {
+                    var isFirst = i === 0;
+                    var isLast = i === data.chain.length - 1;
+                    var dotClass = isFirst ? 'start' : (isLast ? 'end' : '');
+                    var labelClass = isFirst ? 'current' : (isLast ? 'end-label' : '');
+                    html += '<div class="trace-chain-step">';
+                    html += '<div class="trace-chain-connector">';
+                    html += '<div class="trace-chain-dot ' + dotClass + '"></div>';
+                    if (!isLast) {
+                        html += '<div class="trace-chain-line"></div>';
+                    }
+                    html += '</div>';
+                    html += '<div class="trace-chain-label ' + labelClass + '">' + step + '</div>';
+                    html += '</div>';
+                });
+                chainEl.innerHTML = html;
+                modal.classList.add('active');
+            }
+
+            function closeTraceModal() {
+                const modal = document.getElementById('traceModal');
+                modal.classList.remove('active');
+            }
+
+            window.openTraceModal = openTraceModal;
+            window.closeTraceModal = closeTraceModal;
+
+            // ========== 新的多层级思维导图数据结构 ==========
+
+            // ========== 知识溯源链条数据 ==========
+            // ========== 递归渲染多层级思维导图的函数 ==========
+            function renderMindmapNode(node, level = 0, parentTopicId = null) {
+                let html = '';
+                const isOpen = level === 0 ? 'open' : '';
+                
+                let topicForLink = node.deepLearn || parentTopicId;
+                
+                let titleHtml = node.title;
+                if (node.interviewQuestion) {
+                    if (node.traceId && typeof knowledgeTraceData !== 'undefined' && knowledgeTraceData[node.traceId]) {
+                        titleHtml += `<span class="trace-tag" onclick="event.stopPropagation();openTraceModal('${node.traceId}')">🔗 溯源</span>`;
+                    } else if (topicForLink) {
+                        titleHtml += `<a href="knowledge.html?topic=${topicForLink}" class="interview-tag" onclick="event.stopPropagation()">📝 典例题</a>`;
+                    } else {
+                        titleHtml += `<span class="interview-tag" onclick="openInterviewModal('${node.interviewQuestion.replace(/'/g, "\\'")}')">📝 典例题</span>`;
+                    }
+                }
+                if (node.deepLearn) {
+                    titleHtml += `<a href="knowledge.html?topic=${node.deepLearn}" class="deep-learn-btn" onclick="event.stopPropagation()">📖 深入学习</a>`;
+                }
+                if (node.openmaicId && getOpenmaicPrompt(node.openmaicId)) {
+                    titleHtml += `<button class="ai-course-btn" onclick="event.stopPropagation();openAiCourseModal('${node.openmaicId}', '${node.title.replace(/'/g, "\\'")}')" style="background:#7c3aed; color:white; border:none; padding:0.2rem 0.6rem; border-radius:999px; font-size:0.75rem; cursor:pointer; margin-left:0.5rem;">🎓 AI课程</button>`;
+                }
+                
+                if (node.content && node.content.length > 0) {
+                    html += `<details ${isOpen}>`;
+                    html += `<summary>${titleHtml}</summary>`;
+                    html += `<div style="padding-left: ${level > 0 ? '1.5rem' : '0'}; margin-top: 0.5rem;">`;
+                    let childTopicId = node.deepLearn || parentTopicId;
+                    node.content.forEach(child => {
+                        html += renderMindmapNode(child, level + 1, childTopicId);
+                    });
+                    html += `</div>`;
+                    html += `</details>`;
+                } else {
+                    html += `<div style="padding: 0.3rem 0; color: var(--text-secondary);">${titleHtml}</div>`;
+                }
+                
+                return html;
+            }
+
+            function renderMindmapTree(courseData) {
+                let html = '';
+                if (courseData.content) {
+                    courseData.content.forEach(node => {
+                        html += renderMindmapNode(node, 0);
+                    });
+                }
+                return html;
+            }
+
+            // ========== 超详细思维导图数据（全部课程） ==========
+            function hasMindmap(courseId) {
+                return mindmapData.hasOwnProperty(courseId);
+            }
+
+            // ========== 渲染逻辑 ==========
+            let currentView = 'list';
+            let currentCourseId = null;
+            let currentFilter = 'all';
+            const app = document.getElementById('app');
+
+            function renderCourseList(filter = 'all') {
+                currentView = 'list';
+                currentFilter = filter;
+                var filtered;
+                if (filter === 'favorite') {
+                    var favorites = getFavorites();
+                    if (!favorites || favorites.length === 0) {
+                        app.innerHTML = '<div class="empty-state"><div class="empty-icon">❤️</div><p>你还没有收藏任何课程，点击课程卡片上的 🤍 即可收藏</p></div>';
+                        return;
+                    }
+                    filtered = allCourses.filter(function(c) { return favorites.indexOf(c.id) !== -1; });
+                } else {
+                    filtered = filter === 'all' ? allCourses : allCourses.filter(function(c) { return c.category === filter; });
+                }
+                if (!filtered.length) {
+                    app.innerHTML = '<p style="text-align:center; padding:3rem; color:#64748b;">该分类下暂无课程。</p>';
+                    return;
+                }
+                const semesterOrder = ["大一上", "大一下", "大二上", "大二下", "大三上", "大三下", "大四"];
+                filtered.sort((a, b) => semesterOrder.indexOf(a.semester) - semesterOrder.indexOf(b.semester));
+
+                let html = '<div class="course-grid">';
+                filtered.forEach(c => {
+                    const tagHtml = c.tags.map(t => {
+                        if (t === 'core') return '<span class="tag tag-core">⚙️ 专业必修</span>';
+                        if (t === 'foundation') return '<span class="tag tag-foundation">📐 学科基础</span>';
+                        if (t === 'elective') return '<span class="tag tag-elective">📋 专业选修</span>';
+                        if (t === 'general') return '<span class="tag tag-general">📖 通识必修</span>';
+                        if (t === 'exam') return '<span class="tag tag-exam">📌 考研必考</span>';
+                        if (t === 'water') return '<span class="tag tag-water">💧 水课</span>';
+                        return '';
+                    }).join('');
+                    const favorited = isFavorited(c.id);
+                    const favoriteIcon = favorited ? '❤️' : '🤍';
+                    const favoriteClass = favorited ? 'active' : '';
+                    const desc = c.desc || c.description || '课程描述';
+                    html += `
+                        <div class="course-card ${c.category}" data-id="${c.id}">
+                            <button class="favorite-btn ${favoriteClass}" data-course-id="${c.id}">${favoriteIcon}</button>
+                            <div class="semester-badge">${c.semester}</div>
+                            <div class="course-name">${c.name}</div>
+                            <div class="course-desc">${desc}</div>
+                            <div class="course-tags">${tagHtml}</div>
+                        </div>`;
+                });
+                html += '</div>';
+                app.innerHTML = html;
+            }
+
+            function renderMindmap(courseId) {
+                currentView = 'mindmap';
+                
+                // 优先使用新的树形数据结构
+                let data = mindmapTreeData[courseId];
+                let useTreeData = !!data;
+                
+                // 如果没有新数据，回退到旧数据
+                if (!data) {
+                    data = mindmapData[courseId];
+                    useTreeData = false;
+                }
+                
+                if (!data) {
+                    const courseName = (typeof allCourses !== 'undefined' && allCourses.find(c => c.id === courseId)) ? allCourses.find(c => c.id === courseId).name : courseId;
+                    app.innerHTML = `
+                        <div class="back-nav"><a href="#" id="backLink">← 返回课程列表</a></div>
+                        <div class="mindmap-panel" style="text-align:center; padding:4rem 2rem;">
+                            <h2>📘 ${courseName}</h2>
+                            <div style="margin:2rem 0; color:#94a3b8; font-size:1.1rem;">
+                                <p style="font-size:3rem; margin-bottom:1rem;">🚧</p>
+                                <p>思维导图数据暂未录入</p>
+                                <p style="font-size:0.9rem; margin-top:0.5rem;">该课程的思维导图正在建设中，敬请期待</p>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('backLink').addEventListener('click', (e) => {
+                        e.preventDefault();
+                        renderCourseList(currentFilter);
+                    });
+                    return;
+                }
+                
+                // 根据数据类型选择渲染方式
+                let mindmapHtml = '';
+                if (useTreeData) {
+                    mindmapHtml = renderMindmapTree(data);
+                } else {
+                    mindmapHtml = data.content;
+                }
+                
+                const html = `
+                    <div class="back-nav"><a href="#" id="backLink">← 返回课程列表</a></div>
+                    <div class="mindmap-panel">
+                        <h2>📘 ${data.title} · 思维导图${courseId==='clang'||courseId==='math1'||courseId==='math2'?'<button class="im-entry-btn" id="imEntryBtn" data-course="'+courseId+'">🌐 交互式思维导图</button>':''}</h2>
+                        <div class="mindmap">${mindmapHtml}</div>
+                    </div>
+                    <div class="discuss-box">
+                        <h3>💬 加入讨论</h3>
+                        <p>对“${data.title}”有疑问或心得？进入专属讨论社区。</p>
+                        <a class="discuss-btn" id="discussBtn">进入 ${data.title} 讨论社区</a>
+                        <a class="discuss-btn" id="chatBtn" style="background:#7c3aed; margin-top:0.5rem;">进入 ${data.title} 聊天室</a>
+                    </div>
+                `;
+                app.innerHTML = html;
+                document.getElementById('backLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    renderCourseList(currentFilter);
+                });
+                document.getElementById('discussBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.location.href = getMajorUrl('discussion.html', { courseId: courseId });
+                });
+                document.getElementById('chatBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.location.href = getMajorUrl('chat.html', { courseId: courseId });
+                });
+            }
+
+            // 筛选
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    renderCourseList(this.dataset.filter);
+                });
+            });
+
+            // 专业弹窗
+            const majorModal = document.getElementById('majorModal');
+            document.getElementById('majorSelectorBtn').addEventListener('click', () => {
+                renderMajorModal();
+                majorModal.classList.add('active');
+            });
+            document.getElementById('closeMajorModalBtn').addEventListener('click', () => majorModal.classList.remove('active'));
+            majorModal.addEventListener('click', (e) => { if (e.target === majorModal) majorModal.classList.remove('active'); });
+
+            function renderMajorModal() {
+                const list = document.getElementById('majorList');
+                const currentMajor = getCurrentMajor();
+                list.innerHTML = majors.map(m => {
+                    const isSelected = m.id === currentMajor;
+                    const label = m.available ? `${m.icon} ${m.name}` : `${m.icon} ${m.name}（即将上线）`;
+                    return `<div class="major-option ${isSelected ? 'selected' : ''}" data-major="${m.id}">${label}</div>`;
+                }).join('');
+                list.querySelectorAll('.major-option').forEach(opt => {
+                    opt.addEventListener('click', () => {
+                        const majorId = opt.dataset.major;
+                        const m = majors.find(m => m.id === majorId);
+                        if (m && m.available) setMajor(majorId);
+                    });
+                });
+            }
+
+            // 用户
+            const CURRENT_USER_KEY = 'cs_platform_current_user';
+            function getCurrentUser() { return localStorage.getItem(CURRENT_USER_KEY); }
+            function clearCurrentUser() { localStorage.removeItem(CURRENT_USER_KEY); }
+            
+            // ========== 登录功能 ==========
+            const AVATAR_KEY = 'cs_platform_avatar';
+            
+            function openLoginModal() {
+                const modal = document.getElementById('loginModal');
+                modal.classList.add('active');
+                resetLoginModal();
+                initPuzzle();
+            }
+            
+            function closeLoginModal() {
+                document.getElementById('loginModal').classList.remove('active');
+            }
+            
+            function resetLoginModal() {
+                document.getElementById('phoneInput').value = '';
+                document.getElementById('smsCodeInput').value = '';
+                document.getElementById('userInput').value = '';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('loginSubmitBtn').disabled = true;
+                document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('.login-tab[data-tab="sms"]').classList.add('active');
+                document.getElementById('smsForm').style.display = 'block';
+                document.getElementById('passwordForm').style.display = 'none';
+            }
+            
+            // 登录标签切换
+            document.querySelectorAll('.login-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    if (tab.dataset.tab === 'sms') {
+                        document.getElementById('smsForm').style.display = 'block';
+                        document.getElementById('passwordForm').style.display = 'none';
+                    } else {
+                        document.getElementById('smsForm').style.display = 'none';
+                        document.getElementById('passwordForm').style.display = 'block';
+                    }
+                });
+            });
+            
+            document.getElementById('closeLoginModal').addEventListener('click', closeLoginModal);
+            document.getElementById('loginModal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('loginModal')) closeLoginModal();
+            });
+            
+            // 验证码发送
+            let smsCountdown = 0;
+            document.getElementById('sendSmsBtn').addEventListener('click', function() {
+                const phone = document.getElementById('phoneInput').value;
+                if (!/^1\d{10}$/.test(phone)) {
+                    alert('请输入正确的手机号');
+                    return;
+                }
+                smsCountdown = 60;
+                this.disabled = true;
+                this.textContent = '60s';
+                const timer = setInterval(() => {
+                    smsCountdown--;
+                    if (smsCountdown <= 0) {
+                        clearInterval(timer);
+                        this.disabled = false;
+                        this.textContent = '获取验证码';
+                    } else {
+                        this.textContent = smsCountdown + 's';
+                    }
+                }, 1000);
+                alert('⚠️ 模拟环境：验证码已发送（真实环境需后端服务）');
+            });
+            
+            // 密码显示切换
+            document.getElementById('togglePassword').addEventListener('click', function() {
+                const input = document.getElementById('passwordInput');
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+            
+            // ========== 拼图验证 ==========
+            let puzzleVerified = false;
+            function initPuzzle() {
+                const canvas = document.getElementById('puzzleCanvas');
+                const ctx = canvas.getContext('2d');
+                const slider = document.getElementById('puzzleSlider');
+                const box = document.getElementById('puzzleBox');
+                
+                // 尺寸适配
+                function resize() {
+                    canvas.width = box.clientWidth;
+                    canvas.height = box.clientHeight;
+                    drawPuzzle();
+                }
+                resize();
+                window.addEventListener('resize', resize);
+                
+                let puzzleX = 50;
+                let puzzleY = 50;
+                let targetX = canvas.width - 100;
+                let offsetX = 0;
+                puzzleVerified = false;
+                
+                function drawPuzzle() {
+                    // 清空
+                    ctx.clearRect(0,0,canvas.width,canvas.height);
+                    // 背景网格
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(0,0,canvas.width,canvas.height);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                    for(let i=0;i<canvas.width;i+=40) {
+                        ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
+                    }
+                    for(let j=0;j<canvas.height;j+=40) {
+                        ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(canvas.width,j); ctx.stroke();
+                    }
+                    // 目标位置
+                    ctx.fillStyle = 'rgba(37,99,235,0.2)';
+                    ctx.strokeStyle = '#2563eb';
+                    ctx.lineWidth = 2;
+                    drawPuzzlePiece(ctx, targetX, puzzleY, true);
+                    // 滑块
+                    ctx.fillStyle = 'rgba(124,58,237,0.8)';
+                    drawPuzzlePiece(ctx, puzzleX + offsetX, puzzleY, false);
+                }
+                
+                function drawPuzzlePiece(ctx, x, y, isHole) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + 50, y);
+                    ctx.lineTo(x + 50, y + 10);
+                    ctx.arc(x + 60, y + 10, 10, Math.PI, 0, false);
+                    ctx.lineTo(x + 70, y);
+                    ctx.lineTo(x + 100, y);
+                    ctx.lineTo(x + 100, y + 50);
+                    ctx.lineTo(x + 90, y + 50);
+                    ctx.arc(x + 90, y + 60, 10, Math.PI*1.5, Math.PI*0.5, false);
+                    ctx.lineTo(x + 100, y + 70);
+                    ctx.lineTo(x + 100, y + 100);
+                    ctx.lineTo(x, y + 100);
+                    ctx.lineTo(x, y + 70);
+                    ctx.lineTo(x + 10, y + 70);
+                    ctx.arc(x + 10, y + 60, 10, Math.PI*0.5, Math.PI*1.5, true);
+                    ctx.lineTo(x, y + 50);
+                    ctx.closePath();
+                    if(isHole) {
+                        ctx.stroke();
+                    } else {
+                        ctx.fill();
+                    }
+                }
+                
+                let dragging = false;
+                let startX = 0;
+                slider.addEventListener('mousedown', (e) => {
+                    dragging = true;
+                    startX = e.clientX;
+                });
+                document.addEventListener('mousemove', (e) => {
+                    if(!dragging) return;
+                    const delta = e.clientX - startX;
+                    const maxMove = document.getElementById('puzzleSliderBox').clientWidth - slider.clientWidth;
+                    offsetX = Math.min(maxMove, Math.max(0, delta));
+                    slider.style.left = offsetX + 'px';
+                    // 同步拼图
+                    puzzleX = 50;
+                    puzzleX += offsetX;
+                    drawPuzzle();
+                });
+                document.addEventListener('mouseup', () => {
+                    if(dragging) {
+                        dragging = false;
+                        // 验证位置
+                        if(Math.abs((puzzleX + offsetX) - targetX) < 10) {
+                            puzzleVerified = true;
+                            slider.style.background = '#10b981';
+                            slider.textContent = '✓';
+                            document.getElementById('loginSubmitBtn').disabled = false;
+                        } else {
+                            // 复位
+                            offsetX = 0;
+                            slider.style.left = '0px';
+                            slider.style.background = '#2563eb';
+                            slider.textContent = '→';
+                            puzzleX = 50;
+                            drawPuzzle();
+                        }
+                    }
+                });
+                drawPuzzle();
+            }
+            
+            // 登录提交
+            document.getElementById('loginSubmitBtn').addEventListener('click', function() {
+                if(!puzzleVerified) {
+                    alert('请先完成拼图验证');
+                    return;
+                }
+                const isSms = document.getElementById('smsForm').style.display !== 'none';
+                let username;
+                if(isSms) {
+                    const phone = document.getElementById('phoneInput').value;
+                    if(!phone) { alert('请输入手机号'); return; }
+                    username = '用户' + phone.slice(-4);
+                } else {
+                    const user = document.getElementById('userInput').value;
+                    if(!user) { alert('请输入账号'); return; }
+                    username = user;
+                }
+                localStorage.setItem(CURRENT_USER_KEY, username);
+                alert('登录成功！欢迎 ' + username);
+                closeLoginModal();
+                updateUserUI();
+            });
+            
+            // 快捷登录
+            document.getElementById('emailLogin').addEventListener('click', function() {
+                const user = prompt('请输入邮箱模拟登录（如 a@b.com）');
+                if(user) {
+                    localStorage.setItem(CURRENT_USER_KEY, user.split('@')[0]);
+                    alert('登录成功！');
+                    closeLoginModal();
+                    updateUserUI();
+                }
+            });
+            document.getElementById('wechatLogin').addEventListener('click', function() {
+                const name = '微信用户' + Math.floor(Math.random()*1000);
+                localStorage.setItem(CURRENT_USER_KEY, name);
+                alert('微信登录成功！欢迎 ' + name);
+                closeLoginModal();
+                updateUserUI();
+            });
+            document.getElementById('qqLogin').addEventListener('click', function() {
+                const name = 'QQ用户' + Math.floor(Math.random()*1000);
+                localStorage.setItem(CURRENT_USER_KEY, name);
+                alert('QQ登录成功！欢迎 ' + name);
+                closeLoginModal();
+                updateUserUI();
+            });
+            
+            // ========== 收藏功能 ==========
+            const FAVORITES_KEY = 'cs_platform_favorites';
+            
+            function getFavorites() {
+                try {
+                    const favorites = localStorage.getItem(FAVORITES_KEY);
+                    return favorites ? JSON.parse(favorites) : [];
+                } catch (e) {
+                    console.error('读取收藏失败:', e);
+                    return [];
+                }
+            }
+            
+            function saveFavorites(favorites) {
+                try {
+                    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+                } catch (e) {
+                    console.error('保存收藏失败:', e);
+                }
+            }
+            
+            function isFavorited(courseId) {
+                return getFavorites().includes(courseId);
+            }
+            
+            function toggleFavorite(courseId) {
+                const favorites = getFavorites();
+                const index = favorites.indexOf(courseId);
+                if (index > -1) {
+                    favorites.splice(index, 1); // 取消收藏
+                } else {
+                    favorites.push(courseId); // 添加收藏
+                }
+                saveFavorites(favorites);
+                return index === -1; // 返回是否现在已收藏
+            }
+            function updateUserUI() {
+                const userArea = document.getElementById('userArea');
+                const currentUser = getCurrentUser();
+               if (currentUser) {
+  const avatar = localStorage.getItem('cs_platform_avatar');
+  const avatarStyle = avatar 
+    ? `background-image: url(${avatar}); background-size: cover; background-position: center; color: transparent;` 
+    : '';
+  const initial = avatar ? '' : currentUser[0].toUpperCase();
+
+  userArea.innerHTML = `
+    <span style="color: var(--text-secondary); font-size:0.85rem;">${currentUser}</span>
+    <div class="user-avatar" id="profileAvatar" 
+         style="cursor:pointer; ${avatarStyle}">${initial}</div>
+    <button class="login-btn" id="logoutBtn" style="font-size:0.8rem;">退出</button>
+  `;
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+  document.getElementById('profileAvatar').addEventListener('click', () => {
+    window.location.href = getMajorUrl('profile.html');
+  });
+}else {
+                    userArea.innerHTML = `<button class="login-btn" id="loginBtn">登录</button>`;
+                    document.getElementById('loginBtn').addEventListener('click', openLoginModal);
+                }
+            }
+            function logout() { clearCurrentUser(); updateUserUI(); }
+
+           function initPage() {
+  applyTheme(getTheme());
+  updateThemeUI(getTheme());
+  updateLinks();
+  updateUserUI();
+
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'cs_platform_current_user') { updateUserUI(); }
+  });
+
+  renderCourseList();
+  // 筛选按钮事件绑定（如果它们不在 render 里）
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      renderCourseList(this.dataset.filter);
+    });
+  });
+  // 面试题提示框关闭事件
+  const interviewModal = document.getElementById('interviewModal');
+  const closeInterviewBtn = document.getElementById('closeInterviewModal');
+  if (closeInterviewBtn) {
+    closeInterviewBtn.addEventListener('click', closeInterviewModal);
+  }
+  if (interviewModal) {
+    interviewModal.addEventListener('click', (e) => {
+      if (e.target === interviewModal) {
+        closeInterviewModal();
+      }
+    });
+  }
+  // 知识溯源弹窗关闭事件
+  const traceModal = document.getElementById('traceModal');
+  const closeTraceBtn = document.getElementById('closeTraceModal');
+  if (closeTraceBtn) {
+    closeTraceBtn.addEventListener('click', closeTraceModal);
+  }
+  if (traceModal) {
+    traceModal.addEventListener('click', (e) => {
+      if (e.target === traceModal) {
+        closeTraceModal();
+      }
+    });
+  }
+  // 其他初始化...
+  // 课程页面事件委托：收藏按钮 + 卡片点击打开思维导图
+  app.addEventListener('click', function(e) {
+    var favoriteBtn = e.target.closest('.favorite-btn');
+    if (favoriteBtn) {
+      e.stopPropagation();
+      var courseId = favoriteBtn.dataset.courseId;
+      var isNowFavorited = toggleFavorite(courseId);
+      favoriteBtn.textContent = isNowFavorited ? '❤️' : '🤍';
+      favoriteBtn.classList.toggle('active', isNowFavorited);
+      return;
+    }
+    var card = e.target.closest('.course-card');
+    if (card) {
+      var id = card.dataset.id;
+      currentCourseId = id;
+      renderMindmap(id);
+    }
+  });
+}
+var interactiveMindmap = null;
+function openInteractiveMindmap(courseId) {
+    var srcData = mindmapTreeData[courseId];
+    if (!srcData) { alert('该课程暂无思维导图数据'); return; }
+    document.getElementById('imModalTitle').textContent = srcData.title + ' · 交互式思维导图';
+    document.getElementById('imModalOverlay').classList.add('active');
+    if (!interactiveMindmap) {
+        interactiveMindmap = new InteractiveMindmap('imSvg', 'imCanvasArea', 'imDetailPanel', 'imContextMenu', courseId);
+    }
+    interactiveMindmap.init(srcData, courseId);
+}
+function closeInteractiveMindmap() {
+    document.getElementById('imModalOverlay').classList.remove('active');
+}
+document.addEventListener('click', function(e) {
+    if (e.target.matches && e.target.matches('.im-entry-btn')) {
+        e.preventDefault();
+        var courseId = e.target.getAttribute('data-course');
+        openInteractiveMindmap(courseId);
+    }
+});
+window.addEventListener('DOMContentLoaded', function() {
+    var cb = document.getElementById('imCloseBtn');
+    var rb = document.getElementById('imResetBtn');
+    var mo = document.getElementById('imModalOverlay');
+    if (cb) cb.addEventListener('click', closeInteractiveMindmap);
+    if (rb) rb.addEventListener('click', function() {
+        if (confirm('确定要重置思维导图吗？你添加的节点和笔记将被清除。')) {
+            var storageKey = interactiveMindmap ? interactiveMindmap.STORAGE_KEY : 'mindmap_userdata_clang';
+            localStorage.removeItem(storageKey);
+            if (interactiveMindmap) interactiveMindmap.resetToDefault();
+        }
+    });
+    if (mo) mo.addEventListener('click', function(e) { if (e.target === mo) closeInteractiveMindmap(); });
+});
+
+function InteractiveMindmap(svgId, canvasId, panelId, menuId, courseId) {
+    var self = this;
+    self.svg = document.getElementById(svgId);
+    self.canvas = document.getElementById(canvasId);
+    self.panel = document.getElementById(panelId);
+    self.menu = document.getElementById(menuId);
+    self.courseId = courseId;
+    self.STORAGE_KEY = 'mindmap_userdata_' + courseId;
+    self.NODE_W = 180; self.NODE_H = 44; self.H_GAP = 60; self.V_GAP = 16;
+    self.data = null;
+    self.selectedNodeId = null;
+    self.contextNodeId = null;
+    self.panX = 0; self.panY = 0;
+    self.scale = 1;
+    self.nodeMap = {};
+    self.flatNodes = [];
+    self.rootX = 0; self.rootY = 0;
+    self.isEditing = false;
+
+    self.idCounter = 1000;
+    function generateId() { return 'node_' + (++self.idCounter); }
+
+    function convertTreeData(srcNode, parentId) {
+        var node = {
+            id: parentId ? generateId() : ('root_' + self.courseId),
+            text: srcNode.title || srcNode.text || '未命名',
+            expanded: true,
+            userNotes: '',
+            interviewQuestion: srcNode.interviewQuestion || '',
+            topicId: srcNode.topicId || '',
+            deepLearn: srcNode.deepLearn || '',
+            children: []
+        };
+        if (srcNode.content && Array.isArray(srcNode.content)) {
+            srcNode.content.forEach(function(child) {
+                node.children.push(convertTreeData(child, node.id));
+            });
+        }
+        return node;
+    }
+
+    function loadDefaultData() {
+        var rootId = 'root_' + self.courseId;
+        var rootTitle = self.rootSourceData ? (self.rootSourceData.title || '课程思维导图') : '课程思维导图';
+        var root = { id: rootId, text: rootTitle, expanded: true, userNotes: '', children: [] };
+        if (self.rootSourceData && Array.isArray(self.rootSourceData.content)) {
+            self.rootSourceData.content.forEach(function(ch) {
+                root.children.push(convertTreeData(ch, root.id));
+            });
+        }
+        return root;
+    }
+
+    function buildNodeMap(node) {
+        self.nodeMap[node.id] = node;
+        node._depth = node._depth || 0;
+        if (node.children) node.children.forEach(function(c) { c._depth = node._depth + 1; buildNodeMap(c); });
+    }
+
+    function flattenVisible(node, list) {
+        list.push(node);
+        if (node.expanded && node.children) {
+            node.children.forEach(function(c) { flattenVisible(c, list); });
+        }
+    }
+
+    function computeLayout() {
+        self.flatNodes = [];
+        flattenVisible(self.data, self.flatNodes);
+        var depthMap = {};
+        self.flatNodes.forEach(function(n) {
+            if (!depthMap[n._depth]) depthMap[n._depth] = [];
+            depthMap[n._depth].push(n);
+        });
+        self.rootX = 80;
+        self.rootY = 60;
+        var depths = Object.keys(depthMap).map(Number).sort(function(a, b) { return a - b; });
+        depths.forEach(function(d) {
+            var nodes = depthMap[d];
+            if (d === 0) {
+                nodes[0]._layoutX = self.rootX;
+                nodes[0]._layoutY = self.rootY;
+                return;
+            }
+            nodes.forEach(function(n, i) {
+                n._layoutX = self.rootX + d * (self.NODE_W + self.H_GAP);
+                var totalH = nodes.length * (self.NODE_H + self.V_GAP) - self.V_GAP;
+                n._layoutY = self.rootY - totalH / 2 + i * (self.NODE_H + self.V_GAP);
+            });
+        });
+    }
+
+    function renderSvg() {
+        computeLayout();
+        var svg = self.svg;
+        svg.innerHTML = '';
+        var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', 'translate(' + self.panX + ',' + self.panY + ') scale(' + self.scale + ')');
+        svg.appendChild(g);
+
+        var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        var filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+        filter.setAttribute('id', 'im-shadow');
+        filter.innerHTML = '<feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.12"/>';
+        defs.appendChild(filter);
+        svg.appendChild(defs);
+
+        var edges = [];
+        function collectEdges(node) {
+            if (!node.expanded || !node.children) return;
+            node.children.forEach(function(child) {
+                edges.push({ from: node, to: child });
+                collectEdges(child);
+            });
+        }
+        collectEdges(self.data);
+
+        edges.forEach(function(e) {
+            var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            var x1 = e.from._layoutX + self.NODE_W;
+            var y1 = e.from._layoutY + self.NODE_H / 2;
+            var x2 = e.to._layoutX;
+            var y2 = e.to._layoutY + self.NODE_H / 2;
+            var cx = (x1 + x2) / 2;
+            path.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + cx + ',' + y1 + ' ' + cx + ',' + y2 + ' ' + x2 + ',' + y2);
+            path.setAttribute('class', 'im-edge');
+            g.appendChild(path);
+        });
+
+        self.flatNodes.forEach(function(node) {
+            var x = node._layoutX;
+            var y = node._layoutY;
+
+            var group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            group.setAttribute('class', 'im-node-group' + (node.id === self.selectedNodeId ? ' selected' : ''));
+            group.setAttribute('data-node-id', node.id);
+            group.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+
+            var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('width', self.NODE_W);
+            rect.setAttribute('height', self.NODE_H);
+            rect.setAttribute('class', 'im-node-bg' + (node.userNotes ? ' has-note' : ''));
+            group.appendChild(rect);
+
+            var displayText = node.text;
+            if (displayText.length > 16) displayText = displayText.substring(0, 15) + '…';
+            var textEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            textEl.setAttribute('x', self.NODE_W / 2);
+            textEl.setAttribute('y', self.NODE_H / 2 + 1);
+            textEl.setAttribute('text-anchor', 'middle');
+            textEl.setAttribute('dominant-baseline', 'middle');
+            textEl.setAttribute('class', 'im-node-text' + (node._depth === 0 ? ' root-text' : ''));
+            textEl.textContent = displayText;
+            group.appendChild(textEl);
+
+            if (node.children && node.children.length > 0) {
+                var tg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                tg.setAttribute('class', 'im-toggle-btn');
+                tg.setAttribute('transform', 'translate(' + (self.NODE_W + 8) + ',' + (self.NODE_H / 2) + ')');
+                tg.setAttribute('data-node-id', node.id);
+                var tc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                tc.setAttribute('r', 8); tc.setAttribute('cx', 0); tc.setAttribute('cy', 0);
+                tg.appendChild(tc);
+                var tt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                tt.setAttribute('x', 0); tt.setAttribute('y', 0); tt.setAttribute('text-anchor', 'middle'); tt.setAttribute('dominant-baseline', 'middle');
+                tt.textContent = node.expanded ? '−' : '+';
+                tg.appendChild(tt);
+                group.appendChild(tg);
+            }
+
+            var ag = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            ag.setAttribute('class', 'im-add-btn');
+            ag.setAttribute('transform', 'translate(' + (self.NODE_W - 10) + ',' + (-8) + ')');
+            ag.setAttribute('data-node-id', node.id);
+            var ac = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            ac.setAttribute('r', 8); ac.setAttribute('cx', 0); ac.setAttribute('cy', 0);
+            ag.appendChild(ac);
+            var at = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            at.setAttribute('x', 0); at.setAttribute('y', 1); at.setAttribute('text-anchor', 'middle'); at.setAttribute('dominant-baseline', 'middle');
+            at.textContent = '+';
+            ag.appendChild(at);
+            group.appendChild(ag);
+
+            g.appendChild(group);
+        });
+    }
+
+    function updateDetailPanel(node) {
+        var panel = self.panel;
+        var hasDeepLearn = node.deepLearn && node.deepLearn.length > 0;
+        var hasTopic = node.topicId && node.topicId.length > 0;
+        var learnLink = hasDeepLearn
+            ? '<a class="im-go-learn" href="knowledge.html?topic=' + node.deepLearn + '" target="_blank">📖 深入学习</a>'
+            : (hasTopic ? '<a class="im-go-learn" href="knowledge.html?topic=' + node.topicId + '" target="_blank">📖 查看详情</a>' : '');
+
+        panel.innerHTML =
+            '<h3>' + (node._depth === 0 ? '📘 ' : '📌 ') + node.text + '</h3>' +
+            (node.interviewQuestion
+                ? '<div><span class="im-interview-tag">典例题</span><div class="im-detail-text" style="margin-top:0.4rem;">' + node.interviewQuestion + '</div></div>'
+                : '') +
+            (node._depth === 0 ? '<div class="im-detail-text">这是整个课程的知识结构根节点。以下是你对根节点的理解笔记。</div>' : '') +
+            '<div><div class="im-detail-label">📝 我的笔记</div>' +
+            '<textarea id="imNoteTextarea" placeholder="在这里写下你对这个知识点的理解、记忆技巧、常见错误提醒...">' + (node.userNotes || '') + '</textarea>' +
+            '<div style="display:flex;gap:0.5rem;margin-top:0.6rem;flex-wrap:wrap;">' +
+            '<button class="im-btn im-btn-save" id="imSaveNoteBtn">💾 保存笔记</button>' +
+            (node._depth > 0 ? '<button class="im-btn im-btn-delete" id="imDeleteNodeBtn">🗑 删除节点</button>' : '') +
+            learnLink +
+            '</div></div>' +
+            '<div style="margin-top:0.5rem;"><div class="im-detail-label">💡 提示</div>' +
+            '<div class="im-detail-text" style="font-size:0.78rem;">右键点击画布上的节点可添加/编辑/删除子节点。双击节点文本可快速编辑。</div></div>';
+
+        document.getElementById('imSaveNoteBtn').addEventListener('click', function() {
+            node.userNotes = document.getElementById('imNoteTextarea').value;
+            saveData();
+            renderSvg();
+            updateDetailPanel(node);
+        });
+        var delBtn = document.getElementById('imDeleteNodeBtn');
+        if (delBtn) {
+            delBtn.addEventListener('click', function() {
+                if (confirm('确定要删除"' + node.text + '"及其所有子节点吗？')) {
+                    deleteNode(node.id);
+                }
+            });
+        }
+    }
+
+    function findNodeById(targetId, node) {
+        if (node.id === targetId) return node;
+        if (!node.children) return null;
+        for (var i = 0; i < node.children.length; i++) {
+            var found = findNodeById(targetId, node.children[i]);
+            if (found) return found;
+        }
+        return null;
+    }
+
+    function findParentNode(childId, node) {
+        if (!node.children) return null;
+        for (var i = 0; i < node.children.length; i++) {
+            if (node.children[i].id === childId) return node;
+            var found = findParentNode(childId, node.children[i]);
+            if (found) return found;
+        }
+        return null;
+    }
+
+    var rootId = 'root_' + self.courseId;
+    function deleteNode(nodeId) {
+        if (nodeId === rootId) return;
+        var parent = findParentNode(nodeId, self.data);
+        if (!parent) return;
+        parent.children = parent.children.filter(function(c) { return c.id !== nodeId; });
+        if (self.selectedNodeId === nodeId) {
+            self.selectedNodeId = null;
+            self.panel.innerHTML = '<div class="im-empty-hint"><span>👆</span>点击左侧节点<br>查看详情与笔记</div>';
+        }
+        saveData();
+        renderSvg();
+    }
+
+    function addChildNode(parentId) {
+        var parent = findNodeById(parentId, self.data);
+        if (!parent) return;
+        if (!parent.children) parent.children = [];
+        var newNode = {
+            id: generateId(),
+            text: '新节点 ' + (parent.children.length + 1),
+            expanded: true,
+            userNotes: '',
+            interviewQuestion: '',
+            topicId: '',
+            deepLearn: '',
+            children: [],
+            _depth: parent._depth + 1
+        };
+        parent.children.push(newNode);
+        parent.expanded = true;
+        saveData();
+        renderSvg();
+        self.selectedNodeId = newNode.id;
+        buildNodeMap(self.data);
+        renderSvg();
+        updateDetailPanel(newNode);
+    }
+
+    function editNodeText(nodeId, newText) {
+        var node = findNodeById(nodeId, self.data);
+        if (!node) return;
+        node.text = newText;
+        saveData();
+        renderSvg();
+        if (self.selectedNodeId === nodeId) {
+            updateDetailPanel(node);
+        }
+    }
+
+    function toggleNode(nodeId) {
+        var node = findNodeById(nodeId, self.data);
+        if (!node || !node.children || node.children.length === 0) return;
+        node.expanded = !node.expanded;
+        saveData();
+        renderSvg();
+        if (self.selectedNodeId === nodeId) {
+            updateDetailPanel(node);
+        }
+    }
+
+    function saveData() {
+        try {
+            localStorage.setItem(self.STORAGE_KEY, JSON.stringify(self.data));
+        } catch (e) {}
+    }
+
+    self.init = function(srcData, courseId) {
+        self.courseId = courseId;
+        self.rootSourceData = srcData;
+        self.STORAGE_KEY = 'mindmap_userdata_' + courseId;
+        var saved = null;
+        var rootId = 'root_' + courseId;
+        try { saved = JSON.parse(localStorage.getItem(self.STORAGE_KEY)); } catch (e) {}
+        if (saved && saved.id === rootId) {
+            self.data = saved;
+        } else {
+            self.data = loadDefaultData();
+        }
+        self.selectedNodeId = rootId;
+        self.nodeMap = {};
+        self.idCounter = 1000;
+        buildNodeMap(self.data);
+        self.panX = 80; self.panY = 80;
+        self.scale = 0.85;
+        renderSvg();
+        updateDetailPanel(findNodeById(rootId, self.data));
+    };
+
+    self.resetToDefault = function() {
+        self.data = loadDefaultData();
+        self.selectedNodeId = 'root_' + self.courseId;
+        self.nodeMap = {};
+        self.idCounter = 1000;
+        buildNodeMap(self.data);
+        self.panX = 80; self.panY = 80;
+        self.scale = 0.85;
+        saveData();
+        renderSvg();
+        updateDetailPanel(findNodeById('root_' + self.courseId, self.data));
+    };
+
+    self.canvas.addEventListener('mousedown', function(e) {
+        if (e.button === 1 || (e.button === 0 && !e.target.closest('.im-node-group, .im-toggle-btn, .im-add-btn'))) {
+            self.isPanning = true;
+            self._panStartX = e.clientX - self.panX;
+            self._panStartY = e.clientY - self.panY;
+            e.preventDefault();
+        }
+    });
+
+    document.addEventListener('mousemove', function(e) {
+        if (!self.isPanning) return;
+        self.panX = e.clientX - self._panStartX;
+        self.panY = e.clientY - self._panStartY;
+        renderSvg();
+    });
+
+    document.addEventListener('mouseup', function() { self.isPanning = false; });
+
+    self.canvas.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        var delta = e.deltaY > 0 ? -0.08 : 0.08;
+        var newScale = Math.max(0.2, Math.min(2.5, self.scale + delta));
+        var rect = self.canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left;
+        var my = e.clientY - rect.top;
+        self.panX = mx - (mx - self.panX) * (newScale / self.scale);
+        self.panY = my - (my - self.panY) * (newScale / self.scale);
+        self.scale = newScale;
+        renderSvg();
+    }, { passive: false });
+
+    self.svg.addEventListener('click', function(e) {
+        var nodeGroup = e.target.closest('.im-node-group');
+        var toggleBtn = e.target.closest('.im-toggle-btn');
+        var addBtn = e.target.closest('.im-add-btn');
+
+        if (toggleBtn) {
+            var nid = toggleBtn.getAttribute('data-node-id');
+            toggleNode(nid);
+            return;
+        }
+        if (addBtn) {
+            var nid = addBtn.getAttribute('data-node-id');
+            addChildNode(nid);
+            return;
+        }
+        if (nodeGroup) {
+            var nid = nodeGroup.getAttribute('data-node-id');
+            self.selectedNodeId = nid;
+            var node = findNodeById(nid, self.data);
+            if (node) updateDetailPanel(node);
+            renderSvg();
+            return;
+        }
+    });
+
+    self.svg.addEventListener('dblclick', function(e) {
+        var nodeGroup = e.target.closest('.im-node-group');
+        if (!nodeGroup) return;
+        var nid = nodeGroup.getAttribute('data-node-id');
+        var node = findNodeById(nid, self.data);
+        if (!node) return;
+        var newText = prompt('编辑节点文本：', node.text);
+        if (newText !== null && newText.trim() !== '') {
+            editNodeText(nid, newText.trim());
+        }
+    });
+
+    self.svg.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        var nodeGroup = e.target.closest('.im-node-group');
+        if (!nodeGroup) { self.menu.style.display = 'none'; return; }
+        self.contextNodeId = nodeGroup.getAttribute('data-node-id');
+        self.menu.style.display = 'block';
+        self.menu.style.left = e.clientX + 'px';
+        self.menu.style.top = e.clientY + 'px';
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('#imContextMenu')) {
+            self.menu.style.display = 'none';
+        }
+    });
+
+    self.menu.addEventListener('click', function(e) {
+        var item = e.target.closest('.im-menu-item');
+        if (!item) return;
+        var action = item.getAttribute('data-action');
+        self.menu.style.display = 'none';
+        if (!self.contextNodeId) return;
+
+        if (action === 'add') {
+            addChildNode(self.contextNodeId);
+        } else if (action === 'edit') {
+            var node = findNodeById(self.contextNodeId, self.data);
+            if (node) {
+                var newText = prompt('编辑节点文本：', node.text);
+                if (newText !== null && newText.trim() !== '') {
+                    editNodeText(self.contextNodeId, newText.trim());
+                }
+            }
+        } else if (action === 'delete') {
+            var node = findNodeById(self.contextNodeId, self.data);
+            if (node && node.id !== ('root_' + self.courseId) && confirm('确定要删除"' + node.text + '"及其所有子节点吗？')) {
+                deleteNode(self.contextNodeId);
+            }
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeInteractiveMindmap();
+        }
+    });
+}
+
+loadCourses(); // 初始化
+        })();
+    </script>
+    <script src="js/i18n.js"></script>
+    <div class="im-modal-overlay" id="imModalOverlay">
+    <div class="im-modal">
+        <div class="im-header-bar">
+            <h2>🌐 <span id="imModalTitle">交互式思维导图</span></h2>
+            <div class="im-header-actions">
+                <button class="im-header-btn im-reset-btn" id="imResetBtn" title="清除用户数据，恢复默认">🔄 重置为默认</button>
+                <button class="im-header-btn im-close-btn" id="imCloseBtn">✕ 关闭</button>
+            </div>
+        </div>
+        <div class="im-body-row">
+            <div class="im-canvas-area" id="imCanvasArea">
+                <svg id="imSvg"></svg>
+            </div>
+            <div class="im-detail-panel" id="imDetailPanel">
+                <div class="im-empty-hint"><span>👆</span>点击左侧节点<br>查看详情与笔记</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="im-context-menu" id="imContextMenu">
+    <div class="im-menu-item" data-action="add">➕ 添加子节点</div>
+    <div class="im-menu-item" data-action="edit">✏️ 编辑文本</div>
+    <div class="im-menu-divider"></div>
+    <div class="im-menu-item danger" data-action="delete">🗑 删除节点</div>
+</div>
+<script src="mini_pomodoro_global.js"></script>
+</body>
+</html>
