@@ -134,7 +134,27 @@
     }, 1000);
   }
 
-  function adjustTimeForElapsed(state) {
+  function playPomodoroSound(type) {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var notes = type === 'focus' 
+        ? [523.25, 659.25, 783.99, 1046.50]  // C5 E5 G5 C6 专注完成 - 明亮
+        : [783.99, 659.25, 523.25];            // G5 E5 C5 休息完成 - 柔和下行
+      var startTime = ctx.currentTime;
+      notes.forEach(function(freq, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.3, startTime + i * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + i * 0.18 + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime + i * 0.18);
+        osc.stop(startTime + i * 0.18 + 0.45);
+      });
+    } catch(e) { /* 静默处理浏览器不支持的情况 */ }
+  }
     if (!state.lastTick) {
       state.lastTick = Date.now();
       return state;
@@ -153,10 +173,12 @@
 
     if (state.seconds <= 0) {
       if (state.state === 'focusing') {
+        playPomodoroSound('focus');
         state.state = 'shortBreak';
         state.seconds = state.breakTotal || 300;
         state.total = state.breakTotal || 300;
       } else {
+        playPomodoroSound('break');
         state.state = 'idle';
         state.seconds = state.focusTotal || 1500;
         state.total = state.focusTotal || 1500;

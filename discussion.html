@@ -480,8 +480,15 @@
     }
     .reply-input-area textarea:focus {
       border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 15%, transparent);
     }
+    .img-btn { background:var(--bg-glass); border:1px solid var(--border); border-radius:0.5rem; cursor:pointer; font-size:1.1rem; padding:0.5rem 0.7rem; transition:all 0.2s; color:var(--text-secondary); }
+    .img-btn:hover { border-color:var(--accent-primary); color:var(--accent-primary); }
+    .msg-img { max-width:280px; max-height:200px; border-radius:0.6rem; margin:0.4rem 0; cursor:pointer; display:block; border:1px solid var(--border); }
+    .img-preview-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem; }
+    .img-preview-item { position:relative; width:80px; height:80px; border-radius:0.5rem; overflow:hidden; border:1px solid var(--border); }
+    .img-preview-item img { width:100%; height:100%; object-fit:cover; }
+    .img-preview-item .remove-img { position:absolute; top:2px; right:2px; width:20px; height:20px; background:rgba(0,0,0,0.6); color:#fff; border:none; border-radius:50%; cursor:pointer; font-size:0.65rem; display:flex; align-items:center; justify-content:center; }
 
     /* ========== 登录弹窗特定样式 ========== */
     .login-modal {
@@ -646,6 +653,26 @@
       .filter-tag { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
       .fab { bottom: 1.5rem; right: 1.2rem; width: 3.4rem; height: 3.4rem; font-size: 1.7rem; }
     }
+    @media (max-width: 480px) {
+      .navbar { padding: 0.5rem 0.6rem; gap: 0.3rem; flex-wrap:wrap; }
+      .nav-links { gap: 0.3rem; }
+      .nav-links a, .nav-links button { font-size: 0.72rem; padding: 0.3rem 0.5rem; }
+      .main-content { padding: 0.6rem; }
+      .filter-nav { height: 2.8rem; padding: 0.2rem 0.5rem; }
+      .filter-tag { padding: 0.3rem 0.6rem; font-size: 0.72rem; }
+      .thread-card { padding: 0.8rem; }
+      .thread-title { font-size: 0.9rem; }
+      .thread-meta { font-size: 0.72rem; }
+      .fab { bottom: 1rem; right: 0.8rem; width: 2.8rem; height: 2.8rem; font-size: 1.4rem; }
+      .reply-card { padding: 0.7rem; }
+      .reply-content { font-size: 0.82rem; }
+      .input-area { padding: 0.6rem; }
+      .input-area textarea { font-size: 0.85rem; }
+    }
+    /* ===== 统一加载动画 ===== */
+    .loading-state { display:flex; align-items:center; justify-content:center; gap:0.6rem; padding:3rem; color:var(--text-muted); font-size:0.9rem; }
+    .loading-spinner { width:20px; height:20px; border:2.5px solid var(--border); border-top-color:var(--accent-primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -661,8 +688,8 @@
       <button class="major-selector" id="majorSelectorBtn" data-i18n="major_selector">💻 专业 ▾</button>
       <a href="index.html" id="navCourses" data-i18n="nav_courses">课程</a>
       <a href="career.html" id="navCareer" data-i18n="nav_career">职业</a>
-      <a href="discussion.html" class="active" id="navDiscuss" data-i18n="nav_discuss">讨论区</a>
-      <a href="chat.html" id="navChat" data-i18n="nav_chat">聊天室</a>
+      <a href="discussion.html" class="active" id="navDiscuss" data-i18n="nav_discuss"><span class="nav-link-wrap">讨论区<span class="nav-badge-dot" id="discBadge"></span></span></a>
+      <a href="chat.html" id="navChat" data-i18n="nav_chat"><span class="nav-link-wrap">聊天室<span class="nav-badge-dot" id="chatBadge"></span></span></a>
       <a href="profile.html" id="navProfile" data-i18n="nav_profile">个人中心</a>
     </div>
     <div class="lang-switcher">
@@ -762,6 +789,10 @@
       <h3>📝 发布新帖子</h3>
       <input type="text" id="threadTitleInput" placeholder="帖子标题">
       <textarea id="threadContentInput" placeholder="分享你的问题或心得..."></textarea>
+      <div style="margin-bottom:0.8rem; display:flex; align-items:center; gap:0.5rem;">
+        <button class="img-btn" id="threadImgBtn" title="添加图片">📷 图片</button>
+        <div class="img-preview-row" id="threadImgPreview"></div>
+      </div>
       <div style="margin-bottom:0.8rem;">
         <label style="display:block; color:var(--text-secondary); font-size:0.85rem; margin-bottom:0.4rem;">课程归属 <span style="color:var(--accent-secondary);">*</span></label>
         <select id="threadCourseSelect" style="width:100%; border:1px solid var(--border); border-radius:var(--radius-input); padding:0.8rem 1rem; background:var(--bg-card); color:var(--text-primary); font-family:inherit; outline:none;">
@@ -790,6 +821,8 @@
       localStorage.setItem(THEME_KEY, themeName);
       applyTheme(themeName);
       updateThemeUI(themeName);
+      // 主题切换后重绘canvas拼图
+      if (typeof drawPuzzle === 'function') drawPuzzle();
     }
 
     function applyTheme(themeName) {
@@ -1043,13 +1076,14 @@
     }
 
     // 发布新帖
-    async function postNewThread(title, content, courseId, courseName, grade) {
+    async function postNewThread(title, content, courseId, courseName, grade, images) {
       const nickname = getNickname();
+      images = images || [];
       try {
         const res = await fetch(`${API_BASE}/discussions/thread`, {
           method: 'POST',
           headers: getAuthHeaders(),
-          body: JSON.stringify({ title, content, courseId, courseName, grade, major: currentMajor })
+          body: JSON.stringify({ title, content, courseId, courseName, grade, major: currentMajor, images })
         });
         if (!res.ok) throw new Error('发帖失败');
         return await res.json();
@@ -1067,7 +1101,8 @@
           grade: grade || '',
           time: new Date().toISOString(),
           likes: 0,
-          replies: []
+          replies: [],
+          images: images
         };
         localThreads.push(newLocalThread);
         localStorage.setItem(getStorageKey(), JSON.stringify(localThreads));
@@ -1076,13 +1111,14 @@
     }
 
     // 回复帖子
-    async function postReply(threadId, content) {
+    async function postReply(threadId, content, images) {
       const nickname = getNickname();
+      images = images || [];
       try {
         const res = await fetch(`${API_BASE}/discussions/thread/${threadId}/reply`, {
           method: 'POST',
           headers: getAuthHeaders(),
-          body: JSON.stringify({ content })
+          body: JSON.stringify({ content, images })
         });
         if (!res.ok) throw new Error('回复失败');
         return await res.json();
@@ -1097,7 +1133,8 @@
             nickname,
             text: content,
             time: new Date().toISOString(),
-            likes: 0
+            likes: 0,
+            images: images
           });
           localStorage.setItem(getStorageKey(), JSON.stringify(localThreads));
           renderThreadDetail(threadId); // 重新渲染详情
@@ -1368,6 +1405,106 @@
     seedThreads();
     renderThreadList();
     fab.style.display = 'flex';
+    if (typeof markViewed === 'function') markViewed('discussion');
+
+    // ========== 图片上传功能 ==========
+    let pendingImgTarget = null; // 'thread' or 'reply'
+    let threadImages = [];
+    let replyImages = [];
+
+    function createHiddenFileInput() {
+      var input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.multiple = true;
+      input.style.display = 'none';
+      input.id = 'hiddenFileInput';
+      document.body.appendChild(input);
+      input.addEventListener('change', function(e) {
+        var files = e.target.files;
+        if (!files || files.length === 0) return;
+        Array.from(files).forEach(function(file) {
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var base64 = ev.target.result;
+            if (pendingImgTarget === 'thread') {
+              threadImages.push(base64);
+              renderThreadImgPreview();
+            } else if (pendingImgTarget === 'reply') {
+              replyImages.push(base64);
+              renderReplyImgPreview();
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+        e.target.value = '';
+      });
+    }
+
+    function renderThreadImgPreview() {
+      var container = document.getElementById('threadImgPreview');
+      if (!container) return;
+      container.innerHTML = threadImages.map(function(img, i) {
+        return '<div class="img-preview-item"><img src="' + img + '"><button class="remove-img" data-idx="' + i + '" data-target="thread">x</button></div>';
+      }).join('');
+      container.querySelectorAll('.remove-img').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var idx = parseInt(this.dataset.idx);
+          threadImages.splice(idx, 1);
+          renderThreadImgPreview();
+        });
+      });
+    }
+
+    function renderReplyImgPreview() {
+      var container = document.getElementById('replyImgPreview');
+      if (!container) return;
+      container.innerHTML = replyImages.map(function(img, i) {
+        return '<div class="img-preview-item"><img src="' + img + '"><button class="remove-img" data-idx="' + i + '" data-target="reply">x</button></div>';
+      }).join('');
+      container.querySelectorAll('.remove-img').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var idx = parseInt(this.dataset.idx);
+          replyImages.splice(idx, 1);
+          renderReplyImgPreview();
+        });
+      });
+    }
+
+    function triggerImagePick(target) {
+      pendingImgTarget = target;
+      var input = document.getElementById('hiddenFileInput');
+      if (input) input.click();
+    }
+
+    // 渲染图片到消息内容中
+    function renderMsgImages(images) {
+      if (!images || !images.length) return '';
+      return '<div>' + images.map(function(img) {
+        return '<img src="' + img + '" class="msg-img" onclick="window.open(this.src)">';
+      }).join('') + '</div>';
+    }
+
+    // 绑定图片按钮事件（在 init 时调用）
+    function bindImageButtons() {
+      var threadImgBtn = document.getElementById('threadImgBtn');
+      if (threadImgBtn) {
+        threadImgBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          triggerImagePick('thread');
+        });
+      }
+      // replyImgBtn 在 renderThreadDetail 中动态创建，通过事件委托处理
+      document.addEventListener('click', function(e) {
+        if (e.target.id === 'replyImgBtn') {
+          e.preventDefault();
+          triggerImagePick('reply');
+        }
+      });
+    }
+
+    createHiddenFileInput();
+    bindImageButtons();
 
     // 根据课程ID筛选的课程选择页（已废弃，保留空函数兼容）
     function renderCourseSelect() {}
@@ -1451,13 +1588,13 @@
             ${isOwn && !t.deleted ? '<button class="recall-thread-btn" data-thread-id="' + t.id + '" style="margin-left:auto;background:none;border:1px solid var(--border);color:var(--text-muted);font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:999px;cursor:pointer;">撤回</button>' : ''}
           </div>
         `;
-        if (!t.deleted) card.addEventListener('click', (e) => { if (!e.target.closest('.recall-thread-btn')) renderThreadDetail(t.id); });
+        if (!t.deleted) card.addEventListener('click', (e) => { if (!e.target.closest('.recall-thread-btn')) { sessionStorage.setItem('scroll_discussion_list', mainContent.scrollTop); renderThreadDetail(t.id); } });
         listContainer.appendChild(card);
       });
     }
 
     async function renderThreadList() {
-      mainContent.innerHTML = '<p style="text-align:center;color:var(--text-muted);">加载中...</p>';
+      mainContent.innerHTML = '<div class="loading-state"><div class="loading-spinner"></div>加载中...</div>';
 
       allThreads = await fetchThreads();
 
@@ -1489,6 +1626,12 @@
         applyFilter(useFilter);
       } else {
         applyFilter('all');
+      }
+
+      // 恢复滚动位置
+      const savedScroll = sessionStorage.getItem('scroll_discussion_list');
+      if (savedScroll !== null) {
+        setTimeout(() => { mainContent.scrollTop = parseInt(savedScroll); }, 0);
       }
 
       // 绑定滚动显隐（仅一次，防止重复绑定）
@@ -1556,7 +1699,7 @@
       }
       detail.innerHTML = `
         <h2>${escHtml(thread.title)}</h2>
-        <div class="content">${escHtml(thread.content)}</div>
+        <div class="content">${escHtml(thread.content)}${renderMsgImages(thread.images)}</div>
         <div style="margin-top:0.8rem; font-size:0.8rem; color:#94a3b8;">
           🧑 ${escHtml(thread.nickname)} · ${timeAgo(thread.time)}
           <button id="likeThreadBtn" style="margin-left:1rem; background:none; border:none; cursor:pointer; font-size:0.85rem; ${threadLiked ? 'color:#ef4444;' : 'color:#64748b;'}">${threadLiked ? '❤️' : '👍'} ${threadLikes}</button>
@@ -1582,7 +1725,7 @@
             <strong>${escHtml(r.nickname)}</strong>
             <span>${timeAgo(r.time)}</span>
           </div>
-          <div style="white-space:pre-wrap; margin:0.4rem 0;">${r.deleted ? '<span style="color:var(--text-muted);font-style:italic;">此回复已撤回</span>' : escHtml(r.content || r.text || '')}</div>
+          <div style="white-space:pre-wrap; margin:0.4rem 0;">${r.deleted ? '<span style="color:var(--text-muted);font-style:italic;">此回复已撤回</span>' : escHtml(r.content || r.text || '')}${renderMsgImages(r.images)}</div>
           ${!r.deleted ? '<button class="like-reply-btn" data-id="' + r.id + '" style="background:none; border:none; cursor:pointer; font-size:0.75rem; ' + (rLiked ? 'color:#ef4444;' : 'color:#64748b;') + '">' + (rLiked ? '❤️' : '👍') + ' ' + rLikes + '</button>' : ''}
           ${isOwnReply && !r.deleted ? '<button class="recall-reply-btn" data-reply-id="' + r.id + '" data-thread-id="' + threadId + '" style="margin-left:0.5rem;background:none;border:1px solid var(--border);color:var(--text-muted);font-size:0.7rem;padding:0.1rem 0.4rem;border-radius:999px;cursor:pointer;">撤回</button>' : ''}
         `;
@@ -1596,16 +1739,22 @@
       inputArea.innerHTML = `
         <div style="display:flex; gap:0.5rem;">
           <textarea id="replyInput" rows="2" placeholder="写下你的回复..." style="flex:1; border:1px solid #cbd5e1; border-radius:0.75rem; padding:0.5rem;"></textarea>
+          <button class="img-btn" id="replyImgBtn" title="添加图片">📷</button>
           <button class="btn btn-primary" id="sendReplyBtn" style="height:fit-content;">回复</button>
         </div>
+        <div class="img-preview-row" id="replyImgPreview"></div>
       `;
       mainContent.appendChild(inputArea);
 
       // 发送回复
       document.getElementById('sendReplyBtn').addEventListener('click', async () => {
         const text = document.getElementById('replyInput').value.trim();
-        if (!text) return;
-        const result = await postReply(threadId, text);
+        if (!text && !replyImages.length) return;
+        const imgs = replyImages.slice();
+        const result = await postReply(threadId, text, imgs);
+        replyImages = [];
+        var preview = document.getElementById('replyImgPreview');
+        if (preview) preview.innerHTML = '';
         if (result) {
           // 后端成功则重新加载详情
           renderThreadDetail(threadId);
@@ -1648,6 +1797,8 @@
     document.getElementById('newThreadBtn').addEventListener('click', () => {
       document.getElementById('threadTitleInput').value = '';
       document.getElementById('threadContentInput').value = '';
+      threadImages = [];
+      document.getElementById('threadImgPreview').innerHTML = '';
       populateCourseSelect();
       newThreadModal.classList.add('active');
     });
@@ -1660,7 +1811,12 @@
       const courseSelect = document.getElementById('threadCourseSelect');
       const selectedCourseId = courseSelect ? courseSelect.value : '';
       const { courseId, courseName, grade } = getCourseInfo(selectedCourseId);
-      await postNewThread(title, content, courseId, courseName, grade);
+      const imgs = threadImages.slice();
+      await postNewThread(title, content, courseId, courseName, grade, imgs);
+      threadImages = [];
+      document.getElementById('threadImgPreview').innerHTML = '';
+      document.getElementById('threadContentInput').value = '';
+      document.getElementById('threadTitleInput').value = '';
       newThreadModal.classList.remove('active');
       renderThreadList();
     });
@@ -1779,13 +1935,23 @@
       let offsetX = 0;
       puzzleVerified = false;
       
+      function getPuzzleColors() {
+        const theme = getTheme();
+        switch(theme) {
+          case 'light': return { bg: '#f1f5f9', grid: 'rgba(0,0,0,0.05)', targetFill: 'rgba(37,99,235,0.15)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+          case 'dark': return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#60a5fa', slider: 'rgba(139,92,246,0.8)' };
+          default: return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+        }
+      }
+      
       function drawPuzzle() {
+        const colors = getPuzzleColors();
         // 清空
         ctx.clearRect(0,0,canvas.width,canvas.height);
         // 背景网格
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = colors.bg;
         ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.strokeStyle = colors.grid;
         for(let i=0;i<canvas.width;i+=40) {
           ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
         }
@@ -1793,12 +1959,12 @@
           ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(canvas.width,j); ctx.stroke();
         }
         // 目标位置
-        ctx.fillStyle = 'rgba(37,99,235,0.2)';
-        ctx.strokeStyle = '#2563eb';
+        ctx.fillStyle = colors.targetFill;
+        ctx.strokeStyle = colors.targetStroke;
         ctx.lineWidth = 2;
         drawPuzzlePiece(ctx, targetX, puzzleY, true);
         // 滑块
-        ctx.fillStyle = 'rgba(124,58,237,0.8)';
+        ctx.fillStyle = colors.slider;
         drawPuzzlePiece(ctx, puzzleX + offsetX, puzzleY, false);
       }
       

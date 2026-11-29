@@ -1274,6 +1274,10 @@
       .private-chat-send:hover { transform: none; }
       .filter-nav { transition: none; }
     }
+    /* ===== 统一加载动画 ===== */
+    .loading-state { display:flex; align-items:center; justify-content:center; gap:0.6rem; padding:3rem; color:var(--text-muted); font-size:0.9rem; }
+    .loading-spinner { width:20px; height:20px; border:2.5px solid var(--border); border-top-color:var(--accent-primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -1288,8 +1292,8 @@
       <button class="major-selector" id="majorSelectorBtn" data-i18n="major_selector">💻 专业 ▾</button>
       <a href="index.html" id="navCourses" data-i18n="nav_courses">课程</a>
       <a href="career.html" id="navCareer" data-i18n="nav_career">职业</a>
-      <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss">讨论区</a>
-      <a href="chat.html" class="active" id="navChat" data-i18n="nav_chat">聊天室</a>
+      <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss"><span class="nav-link-wrap">讨论区<span class="nav-badge-dot" id="discBadge"></span></span></a>
+      <a href="chat.html" class="active" id="navChat" data-i18n="nav_chat"><span class="nav-link-wrap">聊天室<span class="nav-badge-dot" id="chatBadge"></span></span></a>
       <a href="profile.html" id="navProfile" data-i18n="nav_profile">个人中心</a>
     </div>
     <div class="lang-switcher">
@@ -1387,6 +1391,8 @@
       localStorage.setItem(THEME_KEY, themeName);
       applyTheme(themeName);
       updateThemeUI(themeName);
+      // 主题切换后重绘canvas拼图
+      if (typeof drawPuzzle === 'function') drawPuzzle();
     }
 
     function applyTheme(themeName) {
@@ -1750,13 +1756,23 @@
       let offsetX = 0;
       puzzleVerified = false;
       
+      function getPuzzleColors() {
+        const theme = getTheme();
+        switch(theme) {
+          case 'light': return { bg: '#f1f5f9', grid: 'rgba(0,0,0,0.05)', targetFill: 'rgba(37,99,235,0.15)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+          case 'dark': return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#60a5fa', slider: 'rgba(139,92,246,0.8)' };
+          default: return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+        }
+      }
+      
       function drawPuzzle() {
+        const colors = getPuzzleColors();
         // 清空
         ctx.clearRect(0,0,canvas.width,canvas.height);
         // 背景网格
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = colors.bg;
         ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.strokeStyle = colors.grid;
         for(let i=0;i<canvas.width;i+=40) {
           ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
         }
@@ -1764,12 +1780,12 @@
           ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(canvas.width,j); ctx.stroke();
         }
         // 目标位置
-        ctx.fillStyle = 'rgba(37,99,235,0.2)';
-        ctx.strokeStyle = '#2563eb';
+        ctx.fillStyle = colors.targetFill;
+        ctx.strokeStyle = colors.targetStroke;
         ctx.lineWidth = 2;
         drawPuzzlePiece(ctx, targetX, puzzleY, true);
         // 滑块
-        ctx.fillStyle = 'rgba(124,58,237,0.8)';
+        ctx.fillStyle = colors.slider;
         drawPuzzlePiece(ctx, puzzleX + offsetX, puzzleY, false);
       }
       
@@ -1966,8 +1982,23 @@
       }
     }
 
+    // 获取频道唯一标识
+    function getChannelKey(channel) {
+      if (!channel) return null;
+      if (channel.type === 'global') return 'global';
+      if (channel.type === 'grade') return 'grade-' + channel.grade;
+      if (channel.type === 'course') return 'course-' + channel.courseId;
+      return null;
+    }
+
     // 频道切换处理
     function switchChannel(channelValue) {
+      // 保存当前频道的滚动位置
+      const prevKey = getChannelKey(currentChannel);
+      if (prevKey && msgList) {
+        sessionStorage.setItem('scroll_chat_' + prevKey, msgList.scrollTop);
+      }
+
       if (channelValue === 'global') {
         currentChannel = { type: 'global', courseId: null, courseName: '综合大厅', grade: '' };
       } else if (channelValue.startsWith('grade-')) {
@@ -3087,7 +3118,20 @@
 
         msgList.appendChild(row);
       });
-      msgList.scrollTop = msgList.scrollHeight;
+      // 恢复该频道的滚动位置，无记录则滚到底部
+      const currentKey = getChannelKey(currentChannel);
+      const savedScroll = currentKey ? sessionStorage.getItem('scroll_chat_' + currentKey) : null;
+      if (savedScroll !== null) {
+        msgList.scrollTop = parseInt(savedScroll);
+      } else {
+        msgList.scrollTop = msgList.scrollHeight;
+      }
+      // 保存当前滚动位置（用于下次恢复）
+      if (currentKey) {
+        setTimeout(() => {
+          sessionStorage.setItem('scroll_chat_' + currentKey, msgList.scrollTop);
+        }, 50);
+      }
       renderMembersPanel();
     }
 
@@ -3310,6 +3354,7 @@
     const initialTheme = getTheme();
     applyTheme(initialTheme);
     updateThemeUI(initialTheme);
+    if (typeof markViewed === 'function') markViewed('chat');
 
     // 旧数据迁移（一次性）
     migrateChatData();

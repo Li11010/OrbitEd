@@ -298,6 +298,10 @@
         .filter-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); transform: translateY(-2px); }
         .filter-btn.active { background: var(--accent-primary); color: white; border-color: var(--accent-primary); box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent); }
         .filter-label { font-size: 0.9rem; color: var(--text-muted); margin-right: 0.5rem; }
+        .search-box { position:relative; margin-left:auto; }
+        .search-box input { padding:0.5rem 1rem 0.5rem 2.2rem; border-radius:var(--radius-button); border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); font-size:0.88rem; width:200px; transition:all 0.3s; }
+        .search-box input:focus { outline:none; border-color:var(--accent-primary); width:240px; }
+        .search-box .search-icon { position:absolute; left:0.7rem; top:50%; transform:translateY(-50%); font-size:0.8rem; color:var(--text-muted); pointer-events:none; }
 
         .course-grid { display: flex; flex-direction: column; gap: 1.5rem; }
         .course-card {
@@ -732,6 +736,27 @@
             .course-card { padding: 1.5rem; }
             .container { padding: 0 1.5rem; }
         }
+        @media (max-width: 480px) {
+            .navbar { padding: 0 0.8rem; flex-wrap:wrap; }
+            .logo { font-size:1rem; }
+            .nav-links { gap:0.5rem; }
+            .nav-links a, .nav-links button { font-size:0.72rem; padding:0.3rem 0.5rem; }
+            .header { padding:1.8rem 1rem; }
+            .header h1 { font-size:1.4rem; }
+            .header p { font-size:0.85rem; }
+            .container { padding:0 0.8rem; }
+            .filter-section { gap:0.5rem; }
+            .filter-btn { padding:0.4rem 0.8rem; font-size:0.78rem; }
+            .search-box { margin-left:0; width:100%; }
+            .search-box input { width:100%; box-sizing:border-box; }
+            .course-card { padding:1.2rem 1rem; border-left-width:4px; }
+            .course-title { font-size:1rem; }
+            .course-subtitle { font-size:0.8rem; }
+            .course-meta { flex-wrap:wrap; gap:0.4rem; }
+            .course-meta span { font-size:0.7rem; }
+            .im-entry-btn { font-size:0.75rem; padding:0.4rem 0.8rem; }
+            .major-badge { font-size:0.8rem; }
+        }
     /* ========== 交互式思维导图模态框 ========== */
     .im-modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:200;display:none;justify-content:center;align-items:center;animation:fadeIn 0.25s ease-out;}
     .im-modal-overlay.active{display:flex;}
@@ -792,6 +817,10 @@
     /* 空态提示 */
     .im-empty-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--text-muted);pointer-events:none;user-select:none;}
     .im-empty-hint span{font-size:3rem;display:block;margin-bottom:0.5rem;}
+    /* ===== 统一加载动画 ===== */
+    .loading-state { display:flex; align-items:center; justify-content:center; gap:0.6rem; padding:3rem; color:var(--text-muted); font-size:0.9rem; }
+    .loading-spinner { width:20px; height:20px; border:2.5px solid var(--border); border-top-color:var(--accent-primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -805,8 +834,8 @@
             <button class="major-selector" id="majorSelectorBtn" data-i18n="major_selector">💻 专业 ▾</button>
             <a href="index.html" class="active" id="navCourses" data-i18n="nav_courses">课程</a>
             <a href="career.html" id="navCareer" data-i18n="nav_career">职业</a>
-            <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss">讨论区</a>
-            <a href="chat.html" id="navChat" data-i18n="nav_chat">聊天室</a>
+            <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss"><span class="nav-link-wrap">讨论区<span class="nav-badge-dot" id="discBadge"></span></span></a>
+            <a href="chat.html" id="navChat" data-i18n="nav_chat"><span class="nav-link-wrap">聊天室<span class="nav-badge-dot" id="chatBadge"></span></span></a>
             <a href="profile.html" id="navProfile" data-i18n="nav_profile">个人中心</a>
         </div>
         <div class="lang-switcher">
@@ -953,8 +982,12 @@
             <button class="filter-btn" data-filter="elective">专业选修</button>
             <button class="filter-btn" data-filter="general">通识必修</button>
             <button class="filter-btn" data-filter="favorite">❤️ 收藏课程</button>
+            <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="courseSearch" placeholder="搜索课程..."></div>
         </div>
-        <div id="app"></div>
+        <div id="app">
+            <div id="courseListView" style="display:block;"></div>
+            <div id="mindmapView" style="display:none;"></div>
+        </div>
     </div>
 
     <div class="footer">© 学途导航 · 课程体系持续更新 </div>
@@ -977,6 +1010,8 @@
                 localStorage.setItem(THEME_KEY, themeName);
                 applyTheme(themeName);
                 updateThemeUI(themeName);
+                // 主题切换后重绘canvas拼图
+                if (typeof drawPuzzle === 'function') drawPuzzle();
             }
 
             function applyTheme(themeName) {
@@ -1134,13 +1169,7 @@ async function loadCourses() {
             const copyAiPromptBtn = document.getElementById('copyAiPrompt');
 
             function getOpenmaicPrompt(topicId) {
-                return openmaicPrompts[topicId] 
-                    || (typeof linalgOpenmaicPrompts !== 'undefined' && linalgOpenmaicPrompts[topicId]) 
-                    || (typeof probOpenmaicPrompts !== 'undefined' && probOpenmaicPrompts[topicId])
-                    || (typeof comporgOpenmaicPrompts !== 'undefined' && comporgOpenmaicPrompts[topicId])
-                    || (typeof osOpenmaicPrompts !== 'undefined' && osOpenmaicPrompts[topicId])
-                    || (typeof dbOpenmaicPrompts !== 'undefined' && dbOpenmaicPrompts[topicId])
-                    || (typeof softengOpenmaicPrompts !== 'undefined' && softengOpenmaicPrompts[topicId]);
+                return openmaicPrompts[topicId];
             }
 
             function openAiCourseModal(topicId, topicName) {
@@ -1214,30 +1243,27 @@ async function loadCourses() {
                 let html = '';
                 const isOpen = level === 0 ? 'open' : '';
                 
-                let topicForLink = node.deepLearn || parentTopicId;
+                // 统一使用 topicId 作为节点标识，兼容旧字段 deepLearn / openmaicId
+                const nodeTopicId = node.topicId || node.deepLearn || node.openmaicId;
+                let topicForLink = nodeTopicId || parentTopicId;
                 
                 let titleHtml = node.title;
-                if (node.interviewQuestion) {
-                    if (node.traceId && typeof knowledgeTraceData !== 'undefined' && knowledgeTraceData[node.traceId]) {
-                        titleHtml += `<span class="trace-tag" onclick="event.stopPropagation();openTraceModal('${node.traceId}')">🔗 溯源</span>`;
-                    } else if (topicForLink) {
-                        titleHtml += `<a href="knowledge.html?topic=${topicForLink}" class="interview-tag" onclick="event.stopPropagation()">📝 典例题</a>`;
-                    } else {
-                        titleHtml += `<span class="interview-tag" onclick="openInterviewModal('${node.interviewQuestion.replace(/'/g, "\\'")}')">📝 典例题</span>`;
-                    }
+                // 📖 深入学习按钮：节点有 topicId 即可显示
+                const learnId = node.topicId || node.deepLearn;
+                if (learnId) {
+                    titleHtml += `<a href="knowledge.html?topic=${learnId}" class="deep-learn-btn" onclick="event.stopPropagation()">📖 深入学习</a>`;
                 }
-                if (node.deepLearn) {
-                    titleHtml += `<a href="knowledge.html?topic=${node.deepLearn}" class="deep-learn-btn" onclick="event.stopPropagation()">📖 深入学习</a>`;
-                }
-                if (node.openmaicId && getOpenmaicPrompt(node.openmaicId)) {
-                    titleHtml += `<button class="ai-course-btn" onclick="event.stopPropagation();openAiCourseModal('${node.openmaicId}', '${node.title.replace(/'/g, "\\'")}')" style="background:#7c3aed; color:white; border:none; padding:0.2rem 0.6rem; border-radius:999px; font-size:0.75rem; cursor:pointer; margin-left:0.5rem;">🎓 AI课程</button>`;
+                // 🎓 AI课程按钮：节点有 topicId/openmaicId 且对应提示词存在
+                const aiPromptId = node.topicId || node.openmaicId;
+                if (aiPromptId && getOpenmaicPrompt(aiPromptId)) {
+                    titleHtml += `<button class="ai-course-btn" onclick="event.stopPropagation();openAiCourseModal('${aiPromptId}', '${node.title.replace(/'/g, "\\'")}')" style="background:#7c3aed; color:white; border:none; padding:0.2rem 0.6rem; border-radius:999px; font-size:0.75rem; cursor:pointer; margin-left:0.5rem;">🎓 AI课程</button>`;
                 }
                 
                 if (node.content && node.content.length > 0) {
                     html += `<details ${isOpen}>`;
                     html += `<summary>${titleHtml}</summary>`;
                     html += `<div style="padding-left: ${level > 0 ? '1.5rem' : '0'}; margin-top: 0.5rem;">`;
-                    let childTopicId = node.deepLearn || parentTopicId;
+                    let childTopicId = nodeTopicId || parentTopicId;
                     node.content.forEach(child => {
                         html += renderMindmapNode(child, level + 1, childTopicId);
                     });
@@ -1278,7 +1304,9 @@ async function loadCourses() {
                 if (filter === 'favorite') {
                     var favorites = getFavorites();
                     if (!favorites || favorites.length === 0) {
-                        app.innerHTML = '<div class="empty-state"><div class="empty-icon">❤️</div><p>你还没有收藏任何课程，点击课程卡片上的 🤍 即可收藏</p></div>';
+                        document.getElementById('courseListView').innerHTML = '<div class="empty-state"><div class="empty-icon">❤️</div><p>你还没有收藏任何课程，点击课程卡片上的 🤍 即可收藏</p></div>';
+                        document.getElementById('courseListView').style.display = 'block';
+                        document.getElementById('mindmapView').style.display = 'none';
                         return;
                     }
                     filtered = allCourses.filter(function(c) { return favorites.indexOf(c.id) !== -1; });
@@ -1286,7 +1314,9 @@ async function loadCourses() {
                     filtered = filter === 'all' ? allCourses : allCourses.filter(function(c) { return c.category === filter; });
                 }
                 if (!filtered.length) {
-                    app.innerHTML = '<p style="text-align:center; padding:3rem; color:#64748b;">该分类下暂无课程。</p>';
+                    document.getElementById('courseListView').innerHTML = '<p style="text-align:center; padding:3rem; color:#64748b;">该分类下暂无课程。</p>';
+                    document.getElementById('courseListView').style.display = 'block';
+                    document.getElementById('mindmapView').style.display = 'none';
                     return;
                 }
                 const semesterOrder = ["大一上", "大一下", "大二上", "大二下", "大三上", "大三下", "大四"];
@@ -1317,25 +1347,43 @@ async function loadCourses() {
                         </div>`;
                 });
                 html += '</div>';
-                app.innerHTML = html;
+                document.getElementById('courseListView').innerHTML = html;
+                document.getElementById('courseListView').style.display = 'block';
+                document.getElementById('mindmapView').style.display = 'none';
+                // 恢复滚动位置
+                const savedScroll = sessionStorage.getItem('scroll_index_courseList');
+                if (savedScroll !== null) {
+                    setTimeout(() => window.scrollTo(0, parseInt(savedScroll)), 0);
+                }
+            }
+
+            function showCourseList() {
+                currentView = 'list';
+                document.getElementById('courseListView').style.display = 'block';
+                document.getElementById('mindmapView').style.display = 'none';
+                // 恢复滚动位置
+                const savedScroll = sessionStorage.getItem('scroll_index_courseList');
+                if (savedScroll !== null) {
+                    setTimeout(() => window.scrollTo(0, parseInt(savedScroll)), 0);
+                }
             }
 
             function renderMindmap(courseId) {
                 currentView = 'mindmap';
                 
                 // 优先使用新的树形数据结构
-                let data = mindmapTreeData[courseId];
+                let data = (typeof mindmapTreeData !== 'undefined') ? mindmapTreeData[courseId] : undefined;
                 let useTreeData = !!data;
                 
                 // 如果没有新数据，回退到旧数据
-                if (!data) {
+                if (!data && typeof mindmapData !== 'undefined') {
                     data = mindmapData[courseId];
                     useTreeData = false;
                 }
                 
                 if (!data) {
                     const courseName = (typeof allCourses !== 'undefined' && allCourses.find(c => c.id === courseId)) ? allCourses.find(c => c.id === courseId).name : courseId;
-                    app.innerHTML = `
+                    document.getElementById('mindmapView').innerHTML = `
                         <div class="back-nav"><a href="#" id="backLink">← 返回课程列表</a></div>
                         <div class="mindmap-panel" style="text-align:center; padding:4rem 2rem;">
                             <h2>📘 ${courseName}</h2>
@@ -1348,8 +1396,10 @@ async function loadCourses() {
                     `;
                     document.getElementById('backLink').addEventListener('click', (e) => {
                         e.preventDefault();
-                        renderCourseList(currentFilter);
+                        showCourseList();
                     });
+                    document.getElementById('courseListView').style.display = 'none';
+                    document.getElementById('mindmapView').style.display = 'block';
                     return;
                 }
                 
@@ -1374,10 +1424,12 @@ async function loadCourses() {
                         <a class="discuss-btn" id="chatBtn" style="background:#7c3aed; margin-top:0.5rem;">进入 ${data.title} 聊天室</a>
                     </div>
                 `;
-                app.innerHTML = html;
+                document.getElementById('mindmapView').innerHTML = html;
+                document.getElementById('courseListView').style.display = 'none';
+                document.getElementById('mindmapView').style.display = 'block';
                 document.getElementById('backLink').addEventListener('click', (e) => {
                     e.preventDefault();
-                    renderCourseList(currentFilter);
+                    showCourseList();
                 });
                 document.getElementById('discussBtn').addEventListener('click', (e) => {
                     e.preventDefault();
@@ -1528,13 +1580,23 @@ async function loadCourses() {
                 let offsetX = 0;
                 puzzleVerified = false;
                 
+                function getPuzzleColors() {
+                    const theme = getTheme();
+                    switch(theme) {
+                        case 'light': return { bg: '#f1f5f9', grid: 'rgba(0,0,0,0.05)', targetFill: 'rgba(37,99,235,0.15)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+                        case 'dark': return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#60a5fa', slider: 'rgba(139,92,246,0.8)' };
+                        default: return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+                    }
+                }
+                
                 function drawPuzzle() {
+                    const colors = getPuzzleColors();
                     // 清空
                     ctx.clearRect(0,0,canvas.width,canvas.height);
                     // 背景网格
-                    ctx.fillStyle = '#0f172a';
+                    ctx.fillStyle = colors.bg;
                     ctx.fillRect(0,0,canvas.width,canvas.height);
-                    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                    ctx.strokeStyle = colors.grid;
                     for(let i=0;i<canvas.width;i+=40) {
                         ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
                     }
@@ -1542,12 +1604,12 @@ async function loadCourses() {
                         ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(canvas.width,j); ctx.stroke();
                     }
                     // 目标位置
-                    ctx.fillStyle = 'rgba(37,99,235,0.2)';
-                    ctx.strokeStyle = '#2563eb';
+                    ctx.fillStyle = colors.targetFill;
+                    ctx.strokeStyle = colors.targetStroke;
                     ctx.lineWidth = 2;
                     drawPuzzlePiece(ctx, targetX, puzzleY, true);
                     // 滑块
-                    ctx.fillStyle = 'rgba(124,58,237,0.8)';
+                    ctx.fillStyle = colors.slider;
                     drawPuzzlePiece(ctx, puzzleX + offsetX, puzzleY, false);
                 }
                 
@@ -1739,6 +1801,12 @@ async function loadCourses() {
   });
 
   renderCourseList();
+  // 自动展开思维导图（通过 URL 参数 ?mindmap=courseId）
+  const urlParams = new URLSearchParams(window.location.search);
+  const autoMindmap = urlParams.get('mindmap');
+  if (autoMindmap) {
+    setTimeout(() => renderMindmap(autoMindmap), 100);
+  }
   // 筛选按钮事件绑定（如果它们不在 render 里）
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', function() {
@@ -1747,6 +1815,19 @@ async function loadCourses() {
       renderCourseList(this.dataset.filter);
     });
   });
+  // 搜索框实时过滤
+  const searchInput = document.getElementById('courseSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      const query = this.value.toLowerCase().trim();
+      const cards = document.querySelectorAll('#courseListView .course-card');
+      cards.forEach(card => {
+        const name = (card.querySelector('.course-title')?.textContent || '').toLowerCase();
+        const subtitle = (card.querySelector('.course-subtitle')?.textContent || '').toLowerCase();
+        card.style.display = (!query || name.includes(query) || subtitle.includes(query)) ? '' : 'none';
+      });
+    });
+  }
   // 面试题提示框关闭事件
   const interviewModal = document.getElementById('interviewModal');
   const closeInterviewBtn = document.getElementById('closeInterviewModal');
@@ -1789,13 +1870,34 @@ async function loadCourses() {
     if (card) {
       var id = card.dataset.id;
       currentCourseId = id;
+      sessionStorage.setItem('scroll_index_courseList', window.scrollY);
       renderMindmap(id);
     }
   });
 }
 var interactiveMindmap = null;
+
+// ========== 滚动位置保存/恢复（跨页面导航） ==========
+// 拦截"深入学习"按钮点击，保存滚动位置
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.deep-learn-btn')) {
+        sessionStorage.setItem('scroll_index_return', window.scrollY);
+    }
+});
+// 页面加载时恢复滚动位置
+window.addEventListener('load', function() {
+    var saved = sessionStorage.getItem('scroll_index_return');
+    if (saved) {
+        setTimeout(function() { window.scrollTo(0, parseInt(saved)); }, 100);
+    }
+});
+// 页面离开时保存当前滚动位置
+window.addEventListener('beforeunload', function() {
+    sessionStorage.setItem('scroll_index_beforeunload', window.scrollY);
+});
+
 function openInteractiveMindmap(courseId) {
-    var srcData = mindmapTreeData[courseId];
+    var srcData = (typeof mindmapTreeData !== 'undefined') ? mindmapTreeData[courseId] : undefined;
     if (!srcData) { alert('该课程暂无思维导图数据'); return; }
     document.getElementById('imModalTitle').textContent = srcData.title + ' · 交互式思维导图';
     document.getElementById('imModalOverlay').classList.add('active');

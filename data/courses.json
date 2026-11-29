@@ -1,0 +1,541 @@
+[
+  {
+    "id": "csintro",
+    "name": "计算机导论",
+    "semester": "大一上",
+    "category": "core",
+    "tags": [
+      "core"
+    ],
+    "desc": "计算机科学入门课程，了解计算机基础知识",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "clang",
+    "name": "程序设计基础（C语言）",
+    "semester": "大一上",
+    "category": "core",
+    "tags": [
+      "core",
+      "exam"
+    ],
+    "desc": "学习C语言编程，掌握程序设计基础",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "math1",
+    "name": "高等数学A（一）",
+    "semester": "大一上",
+    "category": "foundation",
+    "tags": [
+      "foundation",
+      "exam"
+    ],
+    "desc": "高等数学上册，函数、极限、微积分基础",
+    "courseType": "math-heavy"
+  },
+  {
+    "id": "eng1",
+    "name": "大学英语I",
+    "semester": "大一上",
+    "category": "general",
+    "tags": [
+      "general"
+    ],
+    "desc": "大学英语基础课程",
+    "courseType": "light"
+  },
+  {
+    "id": "moral",
+    "name": "思想道德与法治",
+    "semester": "大一上",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "思想道德修养课程",
+    "courseType": "light"
+  },
+  {
+    "id": "military",
+    "name": "军事理论",
+    "semester": "大一上",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "军事理论基础课程",
+    "courseType": "light"
+  },
+  {
+    "id": "sport1",
+    "name": "体育（一）",
+    "semester": "大一上",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "大学体育基础课程",
+    "courseType": "light"
+  },
+  {
+    "id": "math2",
+    "name": "高等数学A（二）",
+    "semester": "大一下",
+    "category": "foundation",
+    "tags": [
+      "foundation",
+      "exam"
+    ],
+    "desc": "高等数学下册，多元函数微积分、级数",
+    "courseType": "math-heavy"
+  },
+  {
+    "id": "linalg",
+    "name": "线性代数",
+    "semester": "大一下",
+    "category": "foundation",
+    "tags": [
+      "foundation",
+      "exam"
+    ],
+    "desc": "线性代数基础课程",
+    "courseType": "math-heavy"
+  },
+  {
+    "id": "discrete",
+    "name": "离散数学",
+    "semester": "大一下",
+    "category": "foundation",
+    "tags": [
+      "foundation",
+      "exam"
+    ],
+    "desc": "离散数学基础课程",
+    "courseType": "math-heavy"
+  },
+  {
+    "id": "digitlogic",
+    "name": "数字逻辑设计",
+    "semester": "大一下",
+    "category": "core",
+    "tags": [
+      "core"
+    ],
+    "desc": "数字电路与逻辑设计",
+    "courseType": "theory-heavy"
+  },
+  {
+    "id": "oop",
+    "name": "面向对象程序设计",
+    "semester": "大一下",
+    "category": "core",
+    "tags": [
+      "core"
+    ],
+    "desc": "学习Java或C++面向对象编程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "eng2",
+    "name": "大学英语II",
+    "semester": "大一下",
+    "category": "general",
+    "tags": [
+      "general"
+    ],
+    "desc": "大学英语进阶课程",
+    "courseType": "light"
+  },
+  {
+    "id": "history",
+    "name": "中国近现代史纲要",
+    "semester": "大一下",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "中国近现代史课程",
+    "courseType": "light"
+  },
+  {
+    "id": "sport2",
+    "name": "体育（二）",
+    "semester": "大一下",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "大学体育进阶课程",
+    "courseType": "light"
+  },
+  {
+    "id": "datastruct",
+    "name": "数据结构",
+    "semester": "大二上",
+    "category": "core",
+    "tags": [
+      "core",
+      "exam"
+    ],
+    "desc": "数据结构与算法基础",
+    "courseType": "theory-heavy"
+  },
+  {
+    "id": "comporg",
+    "name": "计算机组成原理",
+    "semester": "大二上",
+    "category": "core",
+    "tags": [
+      "core",
+      "exam"
+    ],
+    "desc": "计算机组成原理课程",
+    "courseType": "theory-heavy"
+  },
+  {
+    "id": "prob",
+    "name": "概率论与数理统计",
+    "semester": "大二上",
+    "category": "foundation",
+    "tags": [
+      "foundation",
+      "exam"
+    ],
+    "desc": "概率论与数理统计课程",
+    "courseType": "math-heavy"
+  },
+  {
+    "id": "phys1",
+    "name": "大学物理（上）",
+    "semester": "大二上",
+    "category": "foundation",
+    "tags": [
+      "foundation"
+    ],
+    "desc": "大学物理上册",
+    "courseType": "math-heavy"
+  },
+  {
+    "id": "marx",
+    "name": "马克思主义基本原理",
+    "semester": "大二上",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "马克思主义基本原理课程",
+    "courseType": "light"
+  },
+  {
+    "id": "sport3",
+    "name": "体育（三）",
+    "semester": "大二上",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "大学体育选修课程",
+    "courseType": "light"
+  },
+  {
+    "id": "os",
+    "name": "操作系统",
+    "semester": "大二下",
+    "category": "core",
+    "tags": [
+      "core",
+      "exam"
+    ],
+    "desc": "操作系统原理课程",
+    "courseType": "theory-heavy"
+  },
+  {
+    "id": "network",
+    "name": "计算机网络",
+    "semester": "大二下",
+    "category": "core",
+    "tags": [
+      "core",
+      "exam"
+    ],
+    "desc": "计算机网络原理课程",
+    "courseType": "theory-heavy"
+  },
+  {
+    "id": "database",
+    "name": "数据库原理与应用",
+    "semester": "大二下",
+    "category": "core",
+    "tags": [
+      "core"
+    ],
+    "desc": "数据库原理课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "algorithm",
+    "name": "算法设计与分析",
+    "semester": "大二下",
+    "category": "core",
+    "tags": [
+      "core",
+      "exam"
+    ],
+    "desc": "算法设计与分析课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "phys2",
+    "name": "大学物理（下）",
+    "semester": "大二下",
+    "category": "foundation",
+    "tags": [
+      "foundation"
+    ],
+    "desc": "大学物理下册",
+    "courseType": "math-heavy"
+  },
+  {
+    "id": "mao",
+    "name": "毛泽东思想和中国特色社会主义理论体系概论",
+    "semester": "大二下",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "思想政治理论课程",
+    "courseType": "light"
+  },
+  {
+    "id": "sport4",
+    "name": "体育（四）",
+    "semester": "大二下",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "大学体育高级课程",
+    "courseType": "light"
+  },
+  {
+    "id": "compiler",
+    "name": "编译原理",
+    "semester": "大三上",
+    "category": "core",
+    "tags": [
+      "core"
+    ],
+    "desc": "编译原理课程",
+    "courseType": "theory-heavy"
+  },
+  {
+    "id": "softeng",
+    "name": "软件工程",
+    "semester": "大三上",
+    "category": "core",
+    "tags": [
+      "core"
+    ],
+    "desc": "软件工程基础课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "linux",
+    "name": "Linux操作系统与应用",
+    "semester": "大三上",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "Linux操作系统课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "webdev",
+    "name": "Web应用开发",
+    "semester": "大三上",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "Web应用开发课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "proeng",
+    "name": "专业英语",
+    "semester": "大三上",
+    "category": "elective",
+    "tags": [
+      "elective",
+      "water"
+    ],
+    "desc": "专业英语课程",
+    "courseType": "light"
+  },
+  {
+    "id": "aiintro",
+    "name": "人工智能导论",
+    "semester": "大三下",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "人工智能入门课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "bigdata",
+    "name": "大数据应用技术",
+    "semester": "大三下",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "大数据技术课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "embedded",
+    "name": "嵌入式系统开发与应用",
+    "semester": "大三下",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "嵌入式系统课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "nettech",
+    "name": "计算机网络技术",
+    "semester": "大三下",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "网络技术课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "netsec",
+    "name": "网络安全技术",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "网络安全课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "netinteg",
+    "name": "网络系统集成与管理",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "网络系统集成课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "webmgt",
+    "name": "网站设计与管理",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "网站管理课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "cloud",
+    "name": "云计算技术及应用",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "云计算技术课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "javaprog",
+    "name": "JAVA程序设计",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "Java编程课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "mobiledev",
+    "name": "移动应用程序开发",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "移动应用开发课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "largedb",
+    "name": "大型数据库应用",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "大型数据库课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "newtech",
+    "name": "新技术专题",
+    "semester": "大四",
+    "category": "elective",
+    "tags": [
+      "elective"
+    ],
+    "desc": "新技术专题课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "capstone",
+    "name": "毕业设计（论文）",
+    "semester": "大四",
+    "category": "core",
+    "tags": [
+      "core"
+    ],
+    "desc": "毕业设计课程",
+    "courseType": "code-heavy"
+  },
+  {
+    "id": "careerplan",
+    "name": "职业规划与就业指导",
+    "semester": "大四",
+    "category": "general",
+    "tags": [
+      "general",
+      "water"
+    ],
+    "desc": "职业规划课程",
+    "courseType": "light"
+  }
+]

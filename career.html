@@ -426,6 +426,40 @@
       transform: translateX(-1px);
       transition: all 0.1s ease;
     }
+    /* ===== 岗位快速切换标签栏 ===== */
+    .career-tag-bar {
+      display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.4rem 0 0.9rem;
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+      flex-shrink: 0;
+    }
+    .career-tag-bar::-webkit-scrollbar { height: 4px; }
+    .career-tag-bar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .career-tag-bar .career-tag {
+      white-space: nowrap; padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-button); font-size: 0.78rem; cursor: pointer;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-secondary); transition: all 0.25s;
+      user-select: none; flex-shrink: 0;
+    }
+    .career-tag-bar .career-tag:hover {
+      border-color: var(--accent-primary); color: var(--accent-primary);
+    }
+    .career-tag-bar .career-tag.active {
+      background: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-card));
+      border-color: var(--accent-primary); color: var(--accent-primary); font-weight: 600;
+    }
+    /* ===== 返回顶部按钮 ===== */
+    .back-to-top {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 200;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--bg-glass); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); color: var(--text-primary);
+      font-size: 1.2rem; cursor: pointer; transition: all 0.3s;
+      opacity: 0; visibility: hidden; transform: translateY(10px);
+      box-shadow: var(--shadow-soft); font-family: inherit;
+    }
+    .back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+    .back-to-top:hover { border-color: var(--accent-primary); color: var(--accent-primary); transform: translateY(-3px); box-shadow: var(--shadow-medium); }
     .detail-hero {
       flex: 1; display: flex; align-items: center; gap: 0.8rem;
     }
@@ -1019,6 +1053,10 @@
         transition-duration: 0.01ms !important;
       }
     }
+    /* ===== 统一加载动画 ===== */
+    .loading-state { display:flex; align-items:center; justify-content:center; gap:0.6rem; padding:3rem; color:var(--text-muted); font-size:0.9rem; }
+    .loading-spinner { width:20px; height:20px; border:2.5px solid var(--border); border-top-color:var(--accent-primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -1033,8 +1071,8 @@
         <button class="major-selector" id="majorSelectorBtn" data-i18n="major_selector">💻 专业 ▾</button>
         <a href="index.html" id="navCourses" data-i18n="nav_courses">课程</a>
         <a href="career.html" class="active" id="navCareer" data-i18n="nav_career">职业</a>
-        <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss">讨论区</a>
-        <a href="chat.html" id="navChat" data-i18n="nav_chat">聊天室</a>
+        <a href="discussion.html" id="navDiscuss" data-i18n="nav_discuss"><span class="nav-link-wrap">讨论区<span class="nav-badge-dot" id="discBadge"></span></span></a>
+        <a href="chat.html" id="navChat" data-i18n="nav_chat"><span class="nav-link-wrap">聊天室<span class="nav-badge-dot" id="chatBadge"></span></span></a>
         <a href="profile.html" id="navProfile" data-i18n="nav_profile">个人中心</a>
       </div>
       <div class="lang-switcher">
@@ -1149,6 +1187,7 @@
       <div id="careerDetailView" style="display:none;">
         <div class="detail-view-header">
           <button class="back-btn" id="backToListBtn">← 返回列表</button>
+          <div class="career-tag-bar" id="careerTagBar"></div>
           <div class="detail-hero">
             <span class="detail-hero-icon" id="detailHeroIcon"></span>
             <div class="detail-hero-info">
@@ -1164,6 +1203,8 @@
       </div>
     </div>
     <div class="footer-note">数据基于公开信息整理，仅供参考 · 持续更新中</div>
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTop" title="返回顶部">⬆</button>
   </div>
 
   <script>
@@ -1180,6 +1221,8 @@
         localStorage.setItem(THEME_KEY, themeName);
         applyTheme(themeName);
         updateThemeUI(themeName);
+        // 主题切换后重绘canvas拼图
+        if (typeof drawPuzzle === 'function') drawPuzzle();
       }
 
       function applyTheme(themeName) {
@@ -1379,13 +1422,23 @@
         let offsetX = 0;
         puzzleVerified = false;
 
+        function getPuzzleColors() {
+          const theme = getTheme();
+          switch(theme) {
+            case 'light': return { bg: '#f1f5f9', grid: 'rgba(0,0,0,0.05)', targetFill: 'rgba(37,99,235,0.15)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+            case 'dark': return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#60a5fa', slider: 'rgba(139,92,246,0.8)' };
+            default: return { bg: '#0f172a', grid: 'rgba(255,255,255,0.05)', targetFill: 'rgba(37,99,235,0.2)', targetStroke: '#2563eb', slider: 'rgba(124,58,237,0.8)' };
+          }
+        }
+
         function drawPuzzle() {
+          const colors = getPuzzleColors();
           // 清空
           ctx.clearRect(0,0,canvas.width,canvas.height);
           // 背景网格
-          ctx.fillStyle = '#0f172a';
+          ctx.fillStyle = colors.bg;
           ctx.fillRect(0,0,canvas.width,canvas.height);
-          ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+          ctx.strokeStyle = colors.grid;
           for(let i=0;i<canvas.width;i+=40) {
             ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,canvas.height); ctx.stroke();
           }
@@ -1393,12 +1446,12 @@
             ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(canvas.width,j); ctx.stroke();
           }
           // 目标位置
-          ctx.fillStyle = 'rgba(37,99,235,0.2)';
-          ctx.strokeStyle = '#2563eb';
+          ctx.fillStyle = colors.targetFill;
+          ctx.strokeStyle = colors.targetStroke;
           ctx.lineWidth = 2;
           drawPuzzlePiece(ctx, targetX, puzzleY, true);
           // 滑块
-          ctx.fillStyle = 'rgba(124,58,237,0.8)';
+          ctx.fillStyle = colors.slider;
           drawPuzzlePiece(ctx, puzzleX + offsetX, puzzleY, false);
         }
 
@@ -1636,6 +1689,7 @@
 
         document.querySelectorAll('.career-card').forEach(card => {
           card.addEventListener('click', () => {
+            sessionStorage.setItem('scroll_career_list', window.scrollY);
             showCareerDetail(card.dataset.id);
           });
         });
@@ -1657,6 +1711,9 @@
         document.getElementById('detailHeroIcon').textContent = career.icon;
         document.getElementById('detailHeroTitle').textContent = career.title;
         document.getElementById('detailHeroDesc').textContent = career.desc;
+
+        // 渲染岗位快速切换标签栏
+        renderCareerTagBar(careerId);
 
         const hasData = hasDetailData(career);
         const sidebar = document.getElementById('detailSidebar');
@@ -1690,9 +1747,36 @@
         document.getElementById('careerDetailView').style.display = 'none';
         document.getElementById('careerListView').style.display = 'block';
         currentCareerId = null;
+        // 恢复滚动位置
+        const savedScroll = sessionStorage.getItem('scroll_career_list');
+        if (savedScroll !== null) {
+          setTimeout(() => window.scrollTo(0, parseInt(savedScroll)), 0);
+        }
         if (history.pushState) {
           history.pushState({ view: 'list' }, '', '#');
         }
+      }
+
+      // ==================== 岗位快速切换标签栏 ====================
+      function renderCareerTagBar(activeCareerId) {
+        const bar = document.getElementById('careerTagBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        const careerIds = Object.keys(careerData);
+        careerIds.forEach(function(cid) {
+          const c = careerData[cid];
+          const tag = document.createElement('span');
+          tag.className = 'career-tag' + (cid === activeCareerId ? ' active' : '');
+          tag.textContent = c.icon + ' ' + c.title;
+          tag.addEventListener('click', function() {
+            if (cid !== currentCareerId) {
+              sessionStorage.setItem('scroll_career_list', window.scrollY);
+              showCareerDetail(cid);
+              window.scrollTo(0, 0);
+            }
+          });
+          bar.appendChild(tag);
+        });
       }
 
       function switchDetailTab(tabKey, career) {
@@ -1969,6 +2053,22 @@
       window.addEventListener('storage', function(e) {
         if (e.key === 'cs_platform_current_user') { updateUserUI(); }
       });
+
+      // ==================== 返回顶部按钮 ====================
+      (function() {
+        var btn = document.getElementById('backToTop');
+        if (!btn) return;
+        window.addEventListener('scroll', function() {
+          if (window.scrollY > window.innerHeight) {
+            btn.classList.add('visible');
+          } else {
+            btn.classList.remove('visible');
+          }
+        });
+        btn.addEventListener('click', function() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      })();
     })();
   </script>
   <script src="js/i18n.js"></script>
